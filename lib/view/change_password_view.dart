@@ -29,7 +29,7 @@ class ChangePasswordView extends GetView<AuthController> {
               children: [
                 // w1 Title
                 Text(
-                  "Update  Password",
+                  "Update Your Password",
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
@@ -48,7 +48,6 @@ class ChangePasswordView extends GetView<AuthController> {
                 Gap(35),
 
                 // w3 password TextField
-
                 Obx(() {
                   return TextFormField(
                     controller: controller.oldPassword,
@@ -132,22 +131,28 @@ class ChangePasswordView extends GetView<AuthController> {
                         borderRadius: BorderRadius.circular(30),
                       ),
                     ),
+
+                    
                     onPressed: () {
-                      if (key.currentState!.validate()) {
-                        Get.snackbar(
-                          "Change Password",
-                          "Password updated successfully.",
-                        );
+                      if (key.currentState!.validate() &&
+                          !controller.isChangePasswordLoading.value) {
+                        controller.changePassword();
                       }
                     },
-                    child: Text(
-                      "Change Password",
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
+                    child: Obx(() {
+                      return controller.isChangePasswordLoading.value
+                          ? const CircularProgressIndicator(
+                              color: Colors.white,
+                            )
+                          : const Text(
+                              "Change Password",
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            );
+                    }),
                   ),
                 ),
               ],

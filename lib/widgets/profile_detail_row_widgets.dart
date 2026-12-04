@@ -22,17 +22,22 @@ class ProfileDetailRow extends StatelessWidget {
 
           Text(
             title,
-            style: TextStyle(
-              fontSize: 10,
+            style: const TextStyle(
+              fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
           ),
 
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 10,
-              color: Colors.black87,
+          const SizedBox(width: 12),
+
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: const TextStyle(
+                fontSize: 10,
+                color: Colors.black87,
+              ),
             ),
           ),
 

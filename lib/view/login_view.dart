@@ -241,19 +241,27 @@ class LoginView extends GetView<AuthController> {
                                 borderRadius: BorderRadius.circular(30),
                               ),
                             ),
+
                             onPressed: () {
                               if (key.currentState!.validate()) {
-                                 Get.toNamed(AppRoutes.dashboard);
+                                controller.login();
                               }
                             },
-                            child: Text(
-                              "Login",
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            ),
+
+                            child: Obx(() {
+                              return controller.isLoading.value
+                                  ? CircularProgressIndicator(
+                                      color: Colors.white,
+                                    )
+                                  : Text(
+                                      "Login",
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
+                                    );
+                            }),
                           ),
                         ),
                       ],

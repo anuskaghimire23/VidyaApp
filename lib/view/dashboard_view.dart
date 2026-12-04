@@ -15,420 +15,446 @@ class DashboardView extends GetView<DashboardController> {
     return Scaffold(
       backgroundColor: Color(0xFFF7F7FA),
 
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // w1 Header
-                Row(
-                  children: [
-                    CircleAvatar(radius: 20, child: Icon(Icons.person)),
-                    Gap(10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "Hi, Anuska!",
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Text(
-                            "Have a great day!",
-                            style: TextStyle(fontSize: 11, color: Colors.grey),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // Profile Menu
-                    PopupMenuButton<String>(
-                      icon: CircleAvatar(
-                        backgroundColor: Colors.white,
-                        child: Icon(
-                          Icons.account_circle_outlined,
-                          color: Colors.black,
-                        ),
-                      ),
-
-                      color: Colors.white,
-                      elevation: 5,
-                      position: PopupMenuPosition.under,
-                      offset: Offset(-150, 5),
-
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-
-                      onSelected: (value) {
-                        if (value == 'profile') {
-                          Get.toNamed(AppRoutes.profile);
-                        } else if (value == 'changePassword') {
-                          Get.toNamed(AppRoutes.changepass);
-                        } else if (value == 'logout') {
-                          print("Logout clicked");
-                          Get.offAllNamed(AppRoutes.login);
-                        }
-                      },
-
-                      itemBuilder: (context) => [
-                        // Profile
-                        PopupMenuItem(
-                          value: 'profile',
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.account_circle,
-                                color: Color(0xFF35419B),
-                              ),
-                              Gap(10),
-                              Text("Profile"),
-                            ],
-                          ),
-                        ),
-
-                        // Change Password
-                        PopupMenuItem(
-                          value: 'changePassword',
-                          child: Row(
-                            children: [
-                              Icon(Icons.key, color: Colors.orange),
-                              Gap(10),
-                              Text("Change Password"),
-                            ],
-                          ),
-                        ),
-
-                        // Logout
-                        PopupMenuItem(
-                          value: 'logout',
-                          child: Row(
-                            children: [
-                              Icon(Icons.logout, color: Colors.red),
-                              Gap(10),
-                              Text("Logout"),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-
-                Gap(25),
-
-                // w2 Term and Date
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: Column(
-                        children: [
-                          Container(
-                            padding: EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(15),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      "CURRENT TERM",
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        color: Colors.grey,
-                                      ),
-                                    ),
-                                    Text(
-                                      "Cycle 3",
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Icon(
-                                  Icons.donut_large,
-                                  color: Color(0xFF35419B),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          Gap(10),
-
-                          Container(
-                            padding: EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(15),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      "DAY",
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        color: Colors.grey,
-                                      ),
-                                    ),
-                                    Text(
-                                      "5",
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Icon(
-                                  Icons.calendar_today,
-                                  color: Color(0xFF35419B),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    Gap(10),
-
-                    Expanded(
-                      flex: 2,
-                      child: Container(
-                        height: 145,
-                        padding: EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(15),
-                        ),
+      body: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // w1 Header
+                  Row(
+                    children: [
+                      CircleAvatar(radius: 20, child: Icon(Icons.person)),
+                      Gap(10),
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              Icons.school,
-                              color: Color(0xFF35419B),
-                              size: 30,
-                            ),
-                            Gap(15),
                             Text(
-                              "TODAY",
+                              "Hi, Anuska!",
                               style: TextStyle(
-                                fontSize: 10,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              "Have a great day!",
+                              style: TextStyle(
+                                fontSize: 11,
                                 color: Colors.grey,
                               ),
                             ),
-                            Text(
-                              "Sep 9, 2026",
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
-                            ),
-                            Text(
-                              "Wednesday",
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
-                            ),
                           ],
                         ),
                       ),
-                    ),
-                  ],
-                ),
 
-                Gap(25),
+                      // Profile Menu
+                      PopupMenuButton<String>(
+                        icon: CircleAvatar(
+                          backgroundColor: Colors.white,
+                          child: Icon(
+                            Icons.account_circle_outlined,
+                            color: Colors.black,
+                          ),
+                        ),
 
-                // w3 Categories
-                Text(
-                  "Categories",
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
+                        color: Colors.white,
+                        elevation: 5,
+                        position: PopupMenuPosition.under,
+                        offset: Offset(-150, 5),
 
-                Gap(12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
 
-                // w4 Education Dropdown
-                Container(
-                  padding: EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Column(
-                    children: [
-                      InkWell(
-                        onTap: () {
-                          controller.toggleEducation();
+                        onSelected: (value) {
+                          if (value == 'profile') {
+                            Get.toNamed(AppRoutes.profile);
+                          } else if (value == 'changePassword') {
+                            Get.toNamed(AppRoutes.changepass);
+                          } else if (value == 'logout') {
+                            Get.defaultDialog(
+                              title: "Logout",
+                              middleText: "Do you want to logout?",
+                              textCancel: "No",
+                              textConfirm: "Yes",
+                              confirmTextColor: Colors.white,
+                              buttonColor: Color(0xFF35419B),
+
+                              onCancel: () {
+                                Get.back(); // Stay on Dashboard
+                              },
+
+                              onConfirm: () {
+                                Get.offAllNamed(
+                                  AppRoutes.login,
+                                ); // Navigate to Login
+                              },
+                            );
+                          }
                         },
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              backgroundColor: Color(0xFFFFF5E5),
-                              child: Icon(
-                                Icons.workspace_premium,
-                                color: Colors.orange,
-                                size: 20,
-                              ),
-                            ),
-                            Gap(12),
-                            Expanded(
-                              child: Text(
-                                "Education",
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13,
+
+                        itemBuilder: (context) => [
+                          // Profile
+                          PopupMenuItem(
+                            value: 'profile',
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.account_circle,
+                                  color: Color(0xFF35419B),
                                 ),
-                              ),
+                                Gap(10),
+                                Text("Profile"),
+                              ],
                             ),
-                            Obx(() {
-                              return Icon(
-                                controller.educationExpanded.value
-                                    ? Icons.keyboard_arrow_up
-                                    : Icons.keyboard_arrow_down,
-                              );
-                            }),
-                          ],
-                        ),
+                          ),
+
+                          // Change Password
+                          PopupMenuItem(
+                            value: 'changePassword',
+                            child: Row(
+                              children: [
+                                Icon(Icons.key, color: Colors.orange),
+                                Gap(10),
+                                Text("Change Password"),
+                              ],
+                            ),
+                          ),
+
+                          // Logout
+                          PopupMenuItem(
+                            value: 'logout',
+                            child: Row(
+                              children: [
+                                Icon(Icons.logout, color: Colors.red),
+                                Gap(10),
+                                Text("Logout"),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-
-                      Obx(() {
-                        if (!controller.educationExpanded.value) {
-                          return SizedBox();
-                        }
-
-                        return Column(
-                          children: [
-                            Gap(10),
-
-                            // Subjects
-                            CategoryItem(
-                              icon: Icons.menu_book,
-                              title: "Subjects",
-                              onTap: () {
-                                Get.toNamed(AppRoutes.subjects);
-                              },
-                            ),
-
-                            // Assignments
-                            CategoryItem(
-                              icon: Icons.assignment,
-                              title: "Assignments",
-                              onTap: () {
-                                Get.toNamed(AppRoutes.assignments);
-                              },
-                            ),
-
-                            // Resources
-                            CategoryItem(
-                              icon: Icons.school,
-                              title: "Resources",
-                              onTap: () {
-                                Get.toNamed(AppRoutes.resources);
-                              },
-                            ),
-
-                            // My Attendance
-                            CategoryItem(
-                              icon: Icons.cast_for_education,
-                              title: "My Attendance",
-                              onTap: () {
-                                Get.toNamed(AppRoutes.attendance);
-                              },
-                            ),
-                          ],
-                        );
-                      }),
                     ],
                   ),
-                ),
 
-                Gap(15),
+                  Gap(25),
 
-                // w5 Other Categories
-                // Events and Finance
-                Row(
-                  children: [
-                    Expanded(
-                      child: SmallCard(
-                        title: "Events",
-                        subtitle: "Go to Calendar",
-                        icon: Icons.event,
-                        color: Colors.blue,
-                        onTap: () {
-                          Get.toNamed(AppRoutes.events);
-                        },
+                  // w2 Term and Date
+                  Row(
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: Column(
+                          children: [
+                            Container(
+                              padding: EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        "CURRENT TERM",
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          color: Colors.grey,
+                                        ),
+                                      ),
+                                      Text(
+                                        "Cycle 3",
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  Icon(
+                                    Icons.donut_large,
+                                    color: Color(0xFF35419B),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            Gap(10),
+
+                            Container(
+                              padding: EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        "DAY",
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          color: Colors.grey,
+                                        ),
+                                      ),
+                                      Text(
+                                        "5",
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  Icon(
+                                    Icons.calendar_today,
+                                    color: Color(0xFF35419B),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
 
-                    Gap(12),
+                      Gap(10),
 
-                    Expanded(
-                      child: SmallCard(
-                        title: "Finance",
-                        subtitle: "Check Your Bills",
-                        icon: Icons.account_balance_wallet,
-                        color: Colors.orange,
-                        onTap: () {
-                          Get.toNamed(AppRoutes.finance);
-                        },
+                      Expanded(
+                        flex: 2,
+                        child: Container(
+                          height: 145,
+                          padding: EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.school,
+                                color: Color(0xFF35419B),
+                                size: 30,
+                              ),
+                              Gap(15),
+                              Text(
+                                "TODAY",
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                              Text(
+                                "Sep 9, 2026",
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              Text(
+                                "Wednesday",
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
+                    ],
+                  ),
+
+                  Gap(25),
+
+                  // w3 Categories
+                  Text(
+                    "Categories",
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+
+                  Gap(12),
+
+                  // w4 Education Dropdown
+                  Container(
+                    padding: EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
                     ),
-                  ],
-                ),
+                    child: Column(
+                      children: [
+                        InkWell(
+                          onTap: () {
+                            controller.toggleEducation();
+                          },
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                backgroundColor: Color(0xFFFFF5E5),
+                                child: Icon(
+                                  Icons.workspace_premium,
+                                  color: Colors.orange,
+                                  size: 20,
+                                ),
+                              ),
+                              Gap(12),
+                              Expanded(
+                                child: Text(
+                                  "Education",
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                              Obx(() {
+                                return Icon(
+                                  controller.educationExpanded.value
+                                      ? Icons.keyboard_arrow_up
+                                      : Icons.keyboard_arrow_down,
+                                );
+                              }),
+                            ],
+                          ),
+                        ),
 
-                Gap(12),
+                        Obx(() {
+                          if (!controller.educationExpanded.value) {
+                            return SizedBox();
+                          }
 
-                // Transportation and News
-                Row(
-                  children: [
-                    Expanded(
-                      child: SmallCard(
-                        title: "Transportation",
-                        subtitle: "Track Your Bus",
-                        icon: Icons.directions_bus,
-                        color: Colors.green,
-                        onTap: () {
-                          Get.toNamed(AppRoutes.transportation);
-                        },
+                          return Column(
+                            children: [
+                              Gap(10),
+
+                              // Subjects
+                              CategoryItem(
+                                icon: Icons.menu_book,
+                                title: "Subjects",
+                                onTap: () {
+                                  Get.toNamed(AppRoutes.subjects);
+                                },
+                              ),
+
+                              // Assignments
+                              CategoryItem(
+                                icon: Icons.assignment,
+                                title: "Assignments",
+                                onTap: () {
+                                  Get.toNamed(AppRoutes.assignments);
+                                },
+                              ),
+
+                              // Resources
+                              CategoryItem(
+                                icon: Icons.school,
+                                title: "Resources",
+                                onTap: () {
+                                  Get.toNamed(AppRoutes.resources);
+                                },
+                              ),
+
+                              // My Attendance
+                              CategoryItem(
+                                icon: Icons.cast_for_education,
+                                title: "My Attendance",
+                                onTap: () {
+                                  Get.toNamed(AppRoutes.attendance);
+                                },
+                              ),
+                            ],
+                          );
+                        }),
+                      ],
+                    ),
+                  ),
+
+                  Gap(15),
+
+                  // w5 Other Categories
+                  // Events and Finance
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SmallCard(
+                          title: "Events",
+                          subtitle: "Go to Calendar",
+                          icon: Icons.event,
+                          color: Colors.blue,
+                          onTap: () {
+                            Get.toNamed(AppRoutes.events);
+                          },
+                        ),
                       ),
-                    ),
 
-                    Gap(12),
+                      Gap(12),
 
-                    Expanded(
-                      child: SmallCard(
-                        title: "News & Notice",
-                        subtitle: "Go to News",
-                        icon: Icons.notifications,
-                        color: Colors.pink,
-                        onTap: () {
-                          Get.toNamed(AppRoutes.news);
-                        },
+                      Expanded(
+                        child: SmallCard(
+                          title: "Finance",
+                          subtitle: "Check Your Bills",
+                          icon: Icons.account_balance_wallet,
+                          color: Colors.orange,
+                          onTap: () {
+                            Get.toNamed(AppRoutes.finance);
+                          },
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
 
-                Gap(20),
-              ],
+                  Gap(12),
+
+                  // Transportation and News
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SmallCard(
+                          title: "Transportation",
+                          subtitle: "Track Your Bus",
+                          icon: Icons.directions_bus,
+                          color: Colors.green,
+                          onTap: () {
+                            Get.toNamed(AppRoutes.transportation);
+                          },
+                        ),
+                      ),
+
+                      Gap(12),
+
+                      Expanded(
+                        child: SmallCard(
+                          title: "News & Notice",
+                          subtitle: "Go to News",
+                          icon: Icons.notifications,
+                          color: Colors.pink,
+                          onTap: () {
+                            Get.toNamed(AppRoutes.news);
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  Gap(20),
+                ],
+              ),
             ),
           ),
         ),

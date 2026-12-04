@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
@@ -16,24 +15,27 @@ class LeaveRequestView extends GetView<LeaveRequestController> {
       backgroundColor: Color(0xFFF7F7F7),
 
       appBar: AppBar(
-        backgroundColor: Color(0xFF35419B),
+        backgroundColor: const Color(0xFF35419B),
         foregroundColor: Colors.white,
-        title: Text("Leave Request"),
+        title: const Text("Leave Request"),
         centerTitle: true,
+
+        leading: IconButton(
+          onPressed: () {
+            Get.offAllNamed('/dashboard');
+          },
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+        ),
       ),
 
       body: Padding(
         padding: EdgeInsets.all(16),
         child: Obx(() {
-
           if (controller.leaveRequests.isEmpty) {
             return Center(
               child: Text(
                 "No Leave Requests Yet",
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: Colors.grey, fontSize: 14),
               ),
             );
           }
@@ -41,7 +43,6 @@ class LeaveRequestView extends GetView<LeaveRequestController> {
           return ListView.builder(
             itemCount: controller.leaveRequests.length,
             itemBuilder: (context, index) {
-
               var request = controller.leaveRequests[index];
 
               return Container(
@@ -55,11 +56,9 @@ class LeaveRequestView extends GetView<LeaveRequestController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
                     // Date and Status
                     Row(
                       children: [
-
                         Expanded(
                           child: Container(
                             padding: EdgeInsets.symmetric(
@@ -87,7 +86,6 @@ class LeaveRequestView extends GetView<LeaveRequestController> {
                           color: Colors.orange,
                           size: 23,
                         ),
-
                       ],
                     ),
 
@@ -107,12 +105,8 @@ class LeaveRequestView extends GetView<LeaveRequestController> {
                     // Reason
                     Text(
                       request.reason,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey,
-                      ),
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
                     ),
-
                   ],
                 ),
               );
@@ -129,15 +123,11 @@ class LeaveRequestView extends GetView<LeaveRequestController> {
         onPressed: () {
           Get.toNamed(AppRoutes.applyLeave);
         },
-        child: Icon(
-          Icons.add,
-          size: 30,
-        ),
+        child: Icon(Icons.add, size: 30),
       ),
 
-      floatingActionButtonLocation:
-          FloatingActionButtonLocation.endFloat,
-          bottomNavigationBar: BottomNavBar(currentIndex: 2),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+      bottomNavigationBar: BottomNavBar(currentIndex: 2),
     );
   }
 }

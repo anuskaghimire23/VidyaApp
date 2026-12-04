@@ -40,7 +40,7 @@ class BottomNavBar extends StatelessWidget {
       items: [
 
         BottomNavigationBarItem(
-          icon: Icon(Icons.grid_view),
+          icon: Icon(Icons.grid_view_outlined),
           label: "Dashboard",
         ),
 
