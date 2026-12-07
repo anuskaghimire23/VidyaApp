@@ -13,7 +13,8 @@ static String applyLeave="/applyleave";
 //  Education category
 static String subjects = "/subject";
 static String assignments = "/assignments";
-static String resources = "/resources";
+static const resources = "/resources";
+static const resourceDetails = "/resource-details";
 static String attendance = "/attendance";
 
 // Quick actions 
@@ -21,5 +22,7 @@ static String events = "/events";
 static String finance = "/finance";
 static String transportation = "/transportation";
 static String news = "/news";
+
+
 
 }

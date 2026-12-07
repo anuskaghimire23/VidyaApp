@@ -2,79 +2,94 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vidya_app/controller/news_controller.dart';
-import 'package:vidya_app/view/news_details_view.dart';
-
+import 'package:vidya_app/model/notice_model.dart';
 
 
 class NewsView extends StatelessWidget {
-  const NewsView({super.key});
+  NewsView({super.key});
+
+  final NewsController controller = Get.put(NewsController());
+
+  final Color primaryColor = const Color(0xFF35449A);
 
   @override
   Widget build(BuildContext context) {
-
-    final controller = Get.put(NewsController());
-
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F8F8),
+      backgroundColor: const Color(0xFFF7F7F7),
 
       appBar: AppBar(
-        backgroundColor: const Color(0xFF35419B),
-        foregroundColor: Colors.white,
-        title: const Text('News & Notification'),
+        backgroundColor: primaryColor,
         centerTitle: true,
-        elevation: 0,
-
         leading: IconButton(
           onPressed: () {
             Get.back();
           },
-          icon: const Icon(Icons.arrow_back_ios),
+          icon: const Icon(
+            Icons.arrow_back_ios,
+            color: Colors.white,
+          ),
+        ),
+        title: const Text(
+          'News & Notification',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
 
       body: Column(
         children: [
 
-          // Category Tabs
+          // Tabs
           Padding(
             padding: const EdgeInsets.all(16),
-
-            child: Obx(() => Row(
-              children: [
-
-                _categoryButton(controller, 'All'),
-
-                const SizedBox(width: 8),
-
-                _categoryButton(controller, 'Notice'),
-
-                const SizedBox(width: 8),
-
-                _categoryButton(controller, 'News'),
-
-              ],
-            )),
+            child: Obx(
+              () => Row(
+                children: [
+                  tabButton('All'),
+                  const SizedBox(width: 8),
+                  tabButton('Notice'),
+                  const SizedBox(width: 8),
+                  tabButton('News'),
+                ],
+              ),
+            ),
           ),
 
           // News List
           Expanded(
             child: Obx(() {
 
-              final news = controller.filteredNews;
+              if (controller.isLoading.value) {
+                return const Center(
+                  child: CircularProgressIndicator(),
+                );
+              }
 
-              return ListView.builder(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
+              final items = controller.filteredList;
+
+              if (items.isEmpty) {
+                return const Center(
+                  child: Text('No news or notices available'),
+                );
+              }
+
+              return RefreshIndicator(
+                onRefresh: controller.getAllNews,
+                child: ListView.builder(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                  ),
+                  itemCount: items.length,
+                  itemBuilder: (context, index) {
+
+                    final item = items[index];
+
+                    return newsCard(item);
+                  },
                 ),
-
-                itemCount: news.length,
-
-                itemBuilder: (context, index) {
-
-                  final item = news[index];
-
-                  return _newsCard(item);
-                },
               );
             }),
           ),
@@ -83,43 +98,33 @@ class NewsView extends StatelessWidget {
     );
   }
 
-  // Category Button
-  Widget _categoryButton(
-    NewsController controller,
-    String category,
-  ) {
+  // Tab Button
+  Widget tabButton(String title) {
+    bool selected = controller.selectedTab.value == title;
 
-    bool isSelected =
-        controller.selectedCategory.value == category;
-
-    return Expanded(
-      child: GestureDetector(
-        onTap: () {
-          controller.changeCategory(category);
-        },
-
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 9),
-
-          decoration: BoxDecoration(
-            color: isSelected
-                ? const Color(0xFF35419B)
-                : Colors.white,
-
-            borderRadius: BorderRadius.circular(25),
+    return GestureDetector(
+      onTap: () {
+        controller.changeTab(title);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 24,
+          vertical: 9,
+        ),
+        decoration: BoxDecoration(
+          color: selected ? primaryColor : Colors.white,
+          borderRadius: BorderRadius.circular(25),
+          border: Border.all(
+            color: selected
+                ? primaryColor
+                : Colors.grey.shade200,
           ),
-
-          child: Text(
-            category,
-            textAlign: TextAlign.center,
-
-            style: TextStyle(
-              color: isSelected
-                  ? Colors.white
-                  : Colors.grey,
-
-              fontWeight: FontWeight.w500,
-            ),
+        ),
+        child: Text(
+          title,
+          style: TextStyle(
+            color: selected ? Colors.white : Colors.grey,
+            fontSize: 12,
           ),
         ),
       ),
@@ -127,36 +132,32 @@ class NewsView extends StatelessWidget {
   }
 
   // News Card
-  Widget _newsCard(Map<String, dynamic> item) {
+  Widget newsCard(NewsModel item) {
 
-    bool isNews = item['type'] == 'News';
+    bool isNews = item.type == 'News';
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(12),
-
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-
+        borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.grey.withValues(alpha: 0.08),
             blurRadius: 10,
-            offset: const Offset(0, 4),
+            offset: const Offset(0, 3),
           ),
         ],
       ),
 
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-
         children: [
 
-          // Date and Category
+          // Date and Type
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-
             children: [
 
               Container(
@@ -164,16 +165,14 @@ class NewsView extends StatelessWidget {
                   horizontal: 12,
                   vertical: 6,
                 ),
-
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF0F0F3),
+                  color: Colors.grey.shade100,
                   borderRadius: BorderRadius.circular(20),
                 ),
-
                 child: Text(
-                  item['date'],
+                  item.formattedDate,
                   style: const TextStyle(
-                    fontSize: 11,
+                    fontSize: 10,
                     color: Colors.grey,
                   ),
                 ),
@@ -181,50 +180,52 @@ class NewsView extends StatelessWidget {
 
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
+                  horizontal: 13,
                   vertical: 5,
                 ),
-
                 decoration: BoxDecoration(
                   color: isNews
                       ? Colors.pink
-                      : Colors.green,
+                      : Colors.teal,
                   borderRadius: BorderRadius.circular(20),
                 ),
-
                 child: Text(
-                  item['type'],
+                  item.type,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 11,
+                    fontSize: 10,
                   ),
                 ),
               ),
             ],
           ),
 
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
 
           // Title
           Text(
-            item['title'],
+            item.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 15,
+              fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: Colors.black87,
+              color: Color(0xFF202536),
             ),
           ),
 
-          const SizedBox(height: 6),
+          const SizedBox(height: 5),
 
-          // Description
+          // Content
           Text(
-            item['description'],
+            item.content.replaceAll(
+              RegExp(r'<[^>]*>'),
+              '',
+            ),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: 11,
               color: Colors.black87,
             ),
           ),
@@ -232,19 +233,20 @@ class NewsView extends StatelessWidget {
           const SizedBox(height: 10),
 
           // Read More
-          GestureDetector(
-            onTap: () {
-              Get.to(
-                () => NewsDetailView(news: item),
-              );
-            },
-
-            child: const Text(
-              'READ MORE...',
-              style: TextStyle(
-                color: Color(0xFF35419B),
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
+          Obx(
+            () => GestureDetector(
+              onTap: () {
+                controller.openDetails(item);
+              },
+              child: Text(
+                controller.loadingDetailId.value == item.id
+                    ? 'LOADING...'
+                    : 'READ MORE...',
+                style: TextStyle(
+                  color: primaryColor,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ),

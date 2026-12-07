@@ -9,65 +9,126 @@ import 'package:vidya_app/utils/dio_connector.dart';
 class AuthService {
   static String? _cachedToken;
 
-  static String? _getAuthToken() {
-    try {
-      final storedToken = StorageController().getToken();
-      if (storedToken != null && storedToken.trim().isNotEmpty) {
-        return storedToken.trim();
-      }
-    } catch (_) {}
+  // static String? getAuthToken() {
+  //   try {
+  //     final storedToken = StorageController().getToken();
+  //     if (storedToken != null && storedToken.trim().isNotEmpty) {
+  //       return storedToken.trim();
+  //     }
+  //   } catch (_) {}
 
-    if (_cachedToken != null && _cachedToken!.trim().isNotEmpty) {
-      return _cachedToken!.trim();
-    }
+  //   if (_cachedToken != null && _cachedToken!.trim().isNotEmpty) {
+  //     return _cachedToken!.trim();
+  //   }
 
-    if (Get.isRegistered<AuthController>()) {
-      final controllerToken =
-          Get.find<AuthController>().loginModel?.accessToken;
-      if (controllerToken != null && controllerToken.trim().isNotEmpty) {
-        return controllerToken.trim();
-      }
-    }
+  //   if (Get.isRegistered<AuthController>()) {
+  //     final controllerToken =
+  //         Get.find<AuthController>().loginModel?.accessToken;
+  //     if (controllerToken != null && controllerToken.trim().isNotEmpty) {
+  //       return controllerToken.trim();
+  //     }
+  //   }
 
-    return null;
+  //   return null;
+  // }
+
+
+static String? getAuthToken() {
+  final box = GetStorage();
+  final token = box.read<String>("token");
+
+  if (token != null && token.trim().isNotEmpty) {
+    return token.trim();
   }
 
-  // LOGIN
-  static Future<Response> login(
-    String email,
-    String password,
-  ) async {
-    final response = await DioConnection.dio.post(
-      "login",
-      data: {
-        "email": email,
-        "password": password,
+  return null;
+}
+
+// LOGIN
+static Future<Response> login(
+  String email,
+  String password,
+) async {
+  final response = await DioConnection.dio.post(
+    "login",
+    data: {
+      "email": email,
+      "password": password,
+    },
+    options: Options(
+      headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
       },
-      options: Options(
-        headers: {
-          "Accept": "application/json",
-          "Content-Type": "application/json",
-        },
-      ),
-    );
+    ),
+  );
 
-    if (response.statusCode == 200 && response.data is Map) {
-      final accessToken = response.data["access_token"]?.toString();
-      if (accessToken != null && accessToken.trim().isNotEmpty) {
-        _cachedToken = accessToken.trim();
-        try {
-          await GetStorage.init();
-          await StorageController().saveLogin(_cachedToken!, email);
-        } catch (_) {}
+  if (response.statusCode == 200) {
+    final box = GetStorage();
+
+    // Supports either a direct or nested API response
+    final body = response.data;
+
+    String? accessToken;
+
+    if (body is Map) {
+      accessToken = body["access_token"]?.toString();
+
+      if (accessToken == null && body["data"] is Map) {
+        accessToken =
+            body["data"]["access_token"]?.toString();
       }
     }
 
-    return response;
+    if (accessToken != null && accessToken.trim().isNotEmpty) {
+      await box.write("token", accessToken.trim());
+      await box.write("email", email);
+    } else {
+      print("Login response does not contain access_token");
+      print("Login response: ${response.data}");
+    }
   }
+
+  return response;
+}
+
+
+  // // LOGIN
+  // static Future<Response> login(
+  //   String email,
+  //   String password,
+  // ) async {
+  //   final response = await DioConnection.dio.post(
+  //     "login",
+  //     data: {
+  //       "email": email,
+  //       "password": password,
+  //     },
+  //     options: Options(
+  //       headers: {
+  //         "Accept": "application/json",
+  //         "Content-Type": "application/json",
+  //       },
+  //     ),
+  //   );
+
+  //   if (response.statusCode == 200 && response.data is Map) {
+  //     final accessToken = response.data["access_token"]?.toString();
+  //     if (accessToken != null && accessToken.trim().isNotEmpty) {
+  //       _cachedToken = accessToken.trim();
+  //       try {
+  //         await GetStorage.init();
+  //         await StorageController().saveLogin(_cachedToken!, email);
+  //       } catch (_) {}
+  //     }
+  //   }
+
+  //   return response;
+  // }
 
   // FETCH STUDENT PROFILE
   static Future<Response> fetchProfile() async {
-    final token = _getAuthToken();
+    final token = getAuthToken();
 
     if (token == null || token.isEmpty) {
       throw Exception("Authentication token not found. Please login again.");
@@ -88,7 +149,7 @@ class AuthService {
 
   // LOGOUT
   static Future<Response> logout() async {
-    final token = _getAuthToken();
+    final token = getAuthToken();
 
     if (token == null || token.isEmpty) {
       throw Exception("Authentication token not found.");
@@ -116,7 +177,7 @@ class AuthService {
     String oldpassword,
     String newpassword,
   ) async {
-    final token = _getAuthToken();
+    final token = getAuthToken();
 
     if (token == null || token.isEmpty) {
       throw Exception("Authentication token not found. Please login again.");

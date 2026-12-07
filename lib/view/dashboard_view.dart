@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:vidya_app/controller/dashboard_controller.dart';
 import 'package:vidya_app/routes/app_routes.dart';
 import 'package:vidya_app/widgets/bottom_nav_bar_widgets.dart';
@@ -171,13 +172,31 @@ class DashboardView extends GetView<DashboardController> {
                                           color: Colors.grey,
                                         ),
                                       ),
-                                      Text(
-                                        "Cycle 3",
-                                        style: TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
+
+                                      // Dynamic Cycle
+                                      Obx(() {
+                                        if (controller
+                                            .isDayCycleLoading
+                                            .value) {
+                                          return SizedBox(
+                                            height: 18,
+                                            width: 18,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          );
+                                        }
+
+                                        return Text(
+                                          controller.dayCycle.value == null
+                                              ? "--"
+                                              : "Cycle ${controller.dayCycle.value!.cycleCount ?? '--'}",
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        );
+                                      }),
                                     ],
                                   ),
                                   Icon(
@@ -211,13 +230,31 @@ class DashboardView extends GetView<DashboardController> {
                                           color: Colors.grey,
                                         ),
                                       ),
-                                      Text(
-                                        "5",
-                                        style: TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
+
+                                      // Dynamic Day
+                                      Obx(() {
+                                        if (controller
+                                            .isDayCycleLoading
+                                            .value) {
+                                          return SizedBox(
+                                            height: 18,
+                                            width: 18,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          );
+                                        }
+
+                                        return Text(
+                                          controller.dayCycle.value == null
+                                              ? "--"
+                                              : "${controller.dayCycle.value!.dayCount ?? '--'}",
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        );
+                                      }),
                                     ],
                                   ),
                                   Icon(
@@ -259,15 +296,21 @@ class DashboardView extends GetView<DashboardController> {
                                   color: Colors.grey,
                                 ),
                               ),
+
+                              // Current Date
                               Text(
-                                "Sep 9, 2026",
+                                DateFormat(
+                                  'MMM d, yyyy',
+                                ).format(DateTime.now()),
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
                                 ),
                               ),
+
+                              // Current Weekday
                               Text(
-                                "Wednesday",
+                                DateFormat('EEEE').format(DateTime.now()),
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
@@ -365,8 +408,14 @@ class DashboardView extends GetView<DashboardController> {
                               CategoryItem(
                                 icon: Icons.school,
                                 title: "Resources",
+                                // onTap: () {
+                                //   Get.toNamed(AppRoutes.resources);
+                                // },
                                 onTap: () {
-                                  Get.toNamed(AppRoutes.resources);
+                                  Get.toNamed(
+                                    AppRoutes.resources,
+                                    arguments: 441,
+                                  );
                                 },
                               ),
 

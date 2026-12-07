@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 
+import 'package:vidya_app/controller/event_controller.dart';
+
 class EventsView extends StatefulWidget {
   const EventsView({super.key});
 
@@ -13,26 +15,37 @@ class EventsView extends StatefulWidget {
 class _EventsViewState extends State<EventsView> {
   final Color primaryColor = const Color(0xFF35419B);
 
+  late final EventController eventController;
+
   DateTime focusedMonth = DateTime.now();
   DateTime selectedDate = DateTime(2026, 12, 25);
 
-  final Map<String, List<String>> events = {
-    '2026-12-25': [
-      'World International ...',
-      'Christmas Day',
-    ],
-  };
-
   final List<String> months = [
-    'January', 'February', 'March', 'April',
-    'May', 'June', 'July', 'August',
-    'September', 'October', 'November', 'December'
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
   ];
 
-  String dateKey(DateTime date) {
-    return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+  @override
+  void initState() {
+    super.initState();
+
+    eventController = Get.find<EventController>();
+
+    // Fetch events for the initially displayed month.
+    eventController.fetchCalendar(focusedMonth);
   }
 
+  // Change the displayed month.
   void changeMonth(int value) {
     setState(() {
       focusedMonth = DateTime(
@@ -40,6 +53,9 @@ class _EventsViewState extends State<EventsView> {
         focusedMonth.month + value,
       );
     });
+
+    // Fetch events for the newly selected month.
+    eventController.fetchCalendar(focusedMonth);
   }
 
   @override
@@ -54,8 +70,6 @@ class _EventsViewState extends State<EventsView> {
     final startingDay = firstDay.subtract(
       Duration(days: firstDay.weekday % 7),
     );
-
-    final selectedEvents = events[dateKey(selectedDate)] ?? [];
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAFAFA),
@@ -74,7 +88,10 @@ class _EventsViewState extends State<EventsView> {
             ),
           ),
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new, size: 19),
+            icon: const Icon(
+              Icons.arrow_back_ios_new,
+              size: 19,
+            ),
             onPressed: () => Get.back(),
           ),
         ),
@@ -86,7 +103,9 @@ class _EventsViewState extends State<EventsView> {
 
           // Month and navigation arrows
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+            ),
             child: Row(
               children: [
                 Text(
@@ -97,7 +116,9 @@ class _EventsViewState extends State<EventsView> {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
+
                 const Spacer(),
+
                 IconButton(
                   onPressed: () => changeMonth(-1),
                   icon: const Icon(
@@ -105,6 +126,7 @@ class _EventsViewState extends State<EventsView> {
                     color: Color(0xFFBFC3CC),
                   ),
                 ),
+
                 IconButton(
                   onPressed: () => changeMonth(1),
                   icon: const Icon(
@@ -122,27 +144,37 @@ class _EventsViewState extends State<EventsView> {
            Padding(
             padding: EdgeInsets.symmetric(horizontal: 8),
             child: Row(
-  children: ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day) {
-    return Expanded(
-      child: Center(
-        child: Text(
-          day,
-          style: const TextStyle(
-            color: Color(0xFFADB2BC),
-            fontSize: 14,
-          ),
-        ),
-      ),
-    );
-  }).toList(),
-),
+              children: [
+                'S',
+                'M',
+                'T',
+                'W',
+                'T',
+                'F',
+                'S',
+              ].map((day) {
+                return Expanded(
+                  child: Center(
+                    child: Text(
+                      day,
+                      style: TextStyle(
+                        color: Color(0xFFADB2BC),
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
           ),
 
           const Gap(14),
 
           // Calendar dates
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 8,
+            ),
             child: GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -160,23 +192,40 @@ class _EventsViewState extends State<EventsView> {
                 );
 
                 final isCurrentMonth =
-                    date.month == focusedMonth.month;
+                    date.month == focusedMonth.month &&
+                    date.year == focusedMonth.year;
 
                 final isSelected =
-                    dateKey(date) == dateKey(selectedDate);
+                    date.year == selectedDate.year &&
+                    date.month == selectedDate.month &&
+                    date.day == selectedDate.day;
 
                 return GestureDetector(
                   onTap: () {
+                    final monthChanged =
+                        date.month != focusedMonth.month ||
+                        date.year != focusedMonth.year;
+
                     setState(() {
                       selectedDate = date;
-                      if (!isCurrentMonth) {
+
+                      if (monthChanged) {
                         focusedMonth = DateTime(
                           date.year,
                           date.month,
                         );
                       }
                     });
+
+                    // Fetch events if the selected date
+                    // belongs to another month.
+                    if (monthChanged) {
+                      eventController.fetchCalendar(
+                        focusedMonth,
+                      );
+                    }
                   },
+
                   child: Container(
                     decoration: BoxDecoration(
                       color: isSelected
@@ -216,68 +265,105 @@ class _EventsViewState extends State<EventsView> {
 
           const Gap(10),
 
-          // Events list
+          // Events list from backend
           Expanded(
-            child: selectedEvents.isEmpty
-                ? const Center(
-                    child: Text(
-                      'No events for this date',
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 13,
-                      ),
-                    ),
-                  )
-                : ListView.builder(
+            child: Obx(() {
+              final selectedEvents =
+                  eventController.eventsForDate(selectedDate);
+
+              if (eventController.isLoading.value) {
+                return const Center(
+                  child: CircularProgressIndicator(),
+                );
+              }
+
+              if (eventController.errorMessage.value.isNotEmpty) {
+                return Center(
+                  child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20,
-                      vertical: 5,
                     ),
-                    itemCount: selectedEvents.length,
-                    itemBuilder: (context, index) {
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 15),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 21,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(25),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.03),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                selectedEvents[index],
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                            const Gap(10),
-                            Text(
-                              '${months[selectedDate.month - 1].substring(0, 3).toUpperCase()} ${selectedDate.day}',
-                              style: const TextStyle(
-                                color: Color(0xFF8990A1),
-                                fontSize: 13,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
+                    child: Text(
+                      eventController.errorMessage.value,
+                      style: const TextStyle(
+                        color: Colors.red,
+                        fontSize: 13,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
+                );
+              }
+
+              if (selectedEvents.isEmpty) {
+                return const Center(
+                  child: Text(
+                    'No events for this date',
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 13,
+                    ),
+                  ),
+                );
+              }
+
+              return ListView.builder(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 5,
+                ),
+                itemCount: selectedEvents.length,
+                itemBuilder: (context, index) {
+                  final event = selectedEvents[index];
+
+                  return Container(
+                    margin: const EdgeInsets.only(
+                      bottom: 15,
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 21,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(25),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.03),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            event.title ?? 'Untitled event',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+
+                        const Gap(10),
+
+                        Text(
+                          '${months[selectedDate.month - 1].substring(0, 3).toUpperCase()} ${selectedDate.day}',
+                          style: const TextStyle(
+                            color: Color(0xFF8990A1),
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              );
+            }),
           ),
         ],
       ),

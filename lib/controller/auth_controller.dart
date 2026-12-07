@@ -2,6 +2,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:vidya_app/controller/storage_controller.dart';
 import 'package:vidya_app/model/auth_model/change_pass_model.dart';
 import 'package:vidya_app/model/auth_model/profile_model.dart';
 import 'package:vidya_app/service/auth_service.dart';
@@ -40,48 +41,47 @@ var isChangePasswordLoading = false.obs;
   }
 
 
-// Login
-  Future<void> login() async {
+Future<void> login() async {
+  try {
+    isLoading.value = true;
 
-    try {
+    var response = await AuthService.login(
+      email.text.trim(),
+      password.text.trim(),
+    );
 
-      isLoading.value = true;
+    if (response.statusCode == 200) {
+      loginModel = LoginModel.fromJson(response.data);
 
-      var response = await AuthService.login(
+      // Save token
+      final storage = StorageController();
+
+      await storage.saveLogin(
+        loginModel!.accessToken!,
         email.text.trim(),
-        password.text.trim(),
       );
 
-      if (response.statusCode == 200) {
-
-        loginModel = LoginModel.fromJson(response.data);
-
-        Get.snackbar(
-          "Success",
-          "Login Successful",
-          snackPosition: SnackPosition.BOTTOM,
-        );
-
-        Get.offAllNamed(AppRoutes.dashboard);
-
-      }
-
-    } catch (e) {
-
       Get.snackbar(
-        "Login Failed",
-        "Invalid email or password",
+        "Success",
+        "Login Successful",
         snackPosition: SnackPosition.BOTTOM,
       );
 
-      print(e);
-
-    } finally {
-
-      isLoading.value = false;
-
+      Get.offAllNamed(AppRoutes.dashboard);
     }
+  } catch (e) {
+    print("LOGIN ERROR: $e");
+
+    Get.snackbar(
+      "Login Failed",
+      "Invalid email or password",
+      snackPosition: SnackPosition.BOTTOM,
+    );
+  } finally {
+    isLoading.value = false;
   }
+}
+
 
 // Profile
   Future<void> getProfile() async {
