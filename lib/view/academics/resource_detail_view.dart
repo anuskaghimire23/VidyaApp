@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_html/flutter_html.dart';
 import 'package:get/get.dart';
 import 'package:vidya_app/controller/assignment_resource_controller.dart';
 
@@ -117,19 +118,25 @@ class _ResourceDetailViewState extends State<ResourceDetailView> {
 
               const SizedBox(height: 16),
 
-              // Description
               _section(
                 title: 'Description',
-                child: Text(
-                  resource.instruction ?? 'No description available',
-                  style: TextStyle(
-                    color: Colors.grey.shade700,
-                    fontSize: 14,
-                    height: 1.6,
-                  ),
+                child: Html(
+                  data: resource.instruction ?? 'No description available',
+                  style: {
+                    "body": Style(
+                      color: Colors.grey.shade700,
+                      fontSize: FontSize(14),
+                      lineHeight: const LineHeight(1.6),
+                      margin: Margins.zero,
+                      padding: HtmlPaddings.zero,
+                    ),
+                    "p": Style(
+                      margin: Margins.zero,
+                    ),
+                  },
                 ),
               ),
-
+              
               const SizedBox(height: 16),
 
               // Files

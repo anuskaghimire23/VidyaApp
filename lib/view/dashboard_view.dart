@@ -11,7 +11,8 @@ import 'package:vidya_app/widgets/category_item_widgets.dart';
 import 'package:vidya_app/widgets/small_card_widgets.dart';
 
 class DashboardView extends GetView<DashboardController> {
-  const DashboardView({super.key});
+  final authController = Get.find<AuthController>();
+  DashboardView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -37,15 +38,19 @@ class DashboardView extends GetView<DashboardController> {
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: const [
-                            Text(
-                              "Hi, Anuska!",
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text(
+                          children: [
+                            Obx(() {
+                              final profile = authController.profile.value;
+
+                              return Text(
+                                "Hi, ${profile?.firstName ?? 'User'}!",
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              );
+                            }),
+                            const Text(
                               "Have a great day!",
                               style: TextStyle(
                                 fontSize: 11,
@@ -493,7 +498,8 @@ class DashboardView extends GetView<DashboardController> {
                           icon: 'assets/icons/finance.svg',
                           color: Colors.orange,
                           onTap: () {
-                            Get.toNamed(AppRoutes.finance);
+                            // Get.toNamed(AppRoutes.finance);
+                            Get.toNamed('/finance');
                           },
                         ),
                       ),

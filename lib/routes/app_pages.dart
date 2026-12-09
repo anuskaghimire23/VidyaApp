@@ -1,4 +1,6 @@
 import 'package:get/get.dart';
+import 'package:vidya_app/bindings/controller_binding.dart';
+import 'package:vidya_app/bindings/finance_binding.dart';
 import 'package:vidya_app/controller/assignment_resource_controller.dart';
 import 'package:vidya_app/controller/event_controller.dart';
 import 'package:vidya_app/routes/app_routes.dart';
@@ -18,10 +20,12 @@ import 'package:vidya_app/view/news_view.dart';
 import 'package:vidya_app/view/profile_view.dart';
 import 'package:vidya_app/view/academics/resources_view.dart';
 import 'package:vidya_app/view/academics/subject_view.dart';
+import 'package:vidya_app/view/splash_view.dart';
 import 'package:vidya_app/view/transporattaion_view.dart';
 
 class AppPages {
   static final pages = [
+    GetPage(name:AppRoutes.splash,page:()=> SplashView()),
     GetPage(name: AppRoutes.message, page: () => MessageView()),
     GetPage(name: AppRoutes.dashboard, page: () => DashboardView()),
     GetPage(name: AppRoutes.profile, page: () => ProfileView()),
@@ -35,7 +39,11 @@ class AppPages {
     // GetPage(name: AppRoutes.resources, page: () => ResourceView()),
     GetPage(name: AppRoutes.attendance, page: () => AttendanceView()),
     // GetPage(name: AppRoutes.events, page: () => EventsView()),
-    GetPage(name: AppRoutes.finance, page: () => FinanceView()),
+    GetPage(
+      name: AppRoutes.finance,
+      page: () => const FinanceView(),
+      binding: FinanceBinding(),
+    ),
     GetPage(name: AppRoutes.transportation, page: () => TransportationView()),
     GetPage(name: AppRoutes.news, page: () => NewsView()),
 

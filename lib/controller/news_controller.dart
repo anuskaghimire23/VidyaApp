@@ -68,8 +68,8 @@ Future<void> getAllNews() async {
 
     newsList.assignAll(allItems);
 
-    print('TOTAL NEWS AND NOTICE: ${newsList.length}');
-    print('NEWS IDs: ${newsList.map((e) => e.id).toList()}');
+    // print('TOTAL NEWS AND NOTICE: ${newsList.length}');
+    // print('NEWS IDs: ${newsList.map((e) => e.id).toList()}');
 
   } catch (e) {
     print('GET ALL NEWS ERROR: $e');

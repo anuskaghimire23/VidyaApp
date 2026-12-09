@@ -1,5 +1,6 @@
 class AppRoutes {
-  static String splash = "/";
+ static String splash ="/";
+
   static String login = "/login";
   static String forgotpass = "/forgotpass";
   static String changepass = "/changepass";

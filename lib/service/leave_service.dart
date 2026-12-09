@@ -6,7 +6,7 @@ class LeaveService {
   static Future<List<dynamic>> getLeaveRequests() async {
     final response = await DioConnection.dio.post('leave_request');
 
-    print("LEAVE API RESPONSE: ${response.data}");
+    // print("LEAVE API RESPONSE: ${response.data}");
 
     return List<dynamic>.from(response.data);
   }

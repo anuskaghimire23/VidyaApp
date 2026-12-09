@@ -12,6 +12,7 @@ import 'package:vidya_app/model/auth_model/login_model.dart';
 import 'package:vidya_app/routes/app_routes.dart';
 
 class AuthController extends GetxController {
+  
   Rxn<ProfileModel> profile = Rxn<ProfileModel>();
 
 var isProfileLoading = false.obs;
@@ -38,6 +39,25 @@ var isChangePasswordLoading = false.obs;
 
   void visibility() {
     obsecure.value = !obsecure.value;
+  }
+
+   void checkAuth() {
+   var token = StorageController().getToken();
+   if(token!=null){
+    // Home page ma jauu token xa vane
+    print("Token found: $token");
+ 
+   
+     Future.delayed(Duration(seconds: 3), () {
+      Get.offNamed(AppRoutes.dashboard);
+    });
+   }else{
+    // Login page ma jauu token xaina vane
+    print("Token not found");
+     Future.delayed(Duration(seconds: 3), () {
+      Get.offNamed(AppRoutes.login);
+    });
+   }
   }
 
 
@@ -190,4 +210,11 @@ Future<void> login() async {
     confirmPassword.dispose();
     super.onClose();
   }
+    @override
+  void onInit() {
+    // TODO: implement onInit
+    super.onInit();
+    checkAuth();
+  }
+
 }

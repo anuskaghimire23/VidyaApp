@@ -17,7 +17,7 @@ Future<void> main() async {
 
   runApp(
     MyApp(
-      initialRoute: hasToken ? AppRoutes.dashboard : AppRoutes.login,
+      initialRoute: hasToken ? AppRoutes.dashboard : AppRoutes.splash,
     ),
   );
 }
@@ -39,7 +39,7 @@ class MyApp extends StatelessWidget {
       ),
       initialBinding: ControllerBindings(),
       getPages: AppPages.pages,
-      initialRoute: initialRoute ?? AppRoutes.login,
+      initialRoute: initialRoute ?? AppRoutes.splash,
     );
   }
 }
