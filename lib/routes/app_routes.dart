@@ -1,28 +1,25 @@
 class AppRoutes {
-  static String splash="/";
-   static String login="/login";
-   static String forgotpass="/forgotpass";
-      static String changepass="/changepass";
+  static String splash = "/";
+  static String login = "/login";
+  static String forgotpass = "/forgotpass";
+  static String changepass = "/changepass";
 
-static String dashboard="/dashboard";
-static String message="/message";
-static String leaveRequest="/leaverequest";
-static String applyLeave="/applyleave";
- static String profile = "/profile";
+  static String dashboard = "/dashboard";
+  static String message = "/message";
+  static String leaveRequest = "/leaverequest";
+  static String applyLeave = "/applyleave";
+  static String profile = "/profile";
 
-//  Education category
-static String subjects = "/subject";
-static String assignments = "/assignments";
-static const resources = "/resources";
-static const resourceDetails = "/resource-details";
-static String attendance = "/attendance";
+  //  Education category
+  static String subjects = "/subject";
+  static String assignments = "/assignments";
+  static const resources = "/resources";
+  static const resourceDetails = "/resource-details";
+  static String attendance = "/attendance";
 
-// Quick actions 
-static String events = "/events";
-static String finance = "/finance";
-static String transportation = "/transportation";
-static String news = "/news";
-
-
-
+  // Quick actions
+  static String events = "/events";
+  static String finance = "/finance";
+  static String transportation = "/transportation";
+  static String news = "/news";
 }

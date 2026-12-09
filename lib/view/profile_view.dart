@@ -19,67 +19,6 @@ class _ProfileViewState extends State<ProfileView> {
   bool _initialFetchDone = false;
 
   @override
-  void initState() {
-    super.initState();
-    authController = Get.find<AuthController>();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadProfile();
-    });
-  }
-
-  Future<void> _loadProfile() async {
-    await authController.getProfile();
-    if (mounted && !_initialFetchDone) {
-      setState(() {
-        _initialFetchDone = true;
-      });
-    }
-  }
-
-  String _displayText(String? value, {String? fallback}) {
-    if (value != null && value.trim().isNotEmpty && value.trim() != 'null') {
-      return value.trim();
-    }
-    if (fallback != null &&
-        fallback.trim().isNotEmpty &&
-        fallback.trim() != 'null') {
-      return fallback.trim();
-    }
-    return "N/A";
-  }
-
-  String _displayName(ProfileModel profile) {
-    final full = profile.fullname?.trim();
-    if (full != null && full.isNotEmpty && full != 'null') {
-      return full;
-    }
-    final combined = [profile.firstName, profile.lastName]
-        .where((e) => e != null && e.trim().isNotEmpty && e.trim() != 'null')
-        .map((e) => e!.trim())
-        .join(' ');
-    return combined.isNotEmpty ? combined : "N/A";
-  }
-
-  String _formatDate(DateTime? date) {
-    if (date == null) return "N/A";
-    final year = date.year.toString().padLeft(4, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    final day = date.day.toString().padLeft(2, '0');
-    return "$year-$month-$day";
-  }
-
-  String? _resolvePhotoUrl(String? photo) {
-    if (photo == null) return null;
-    final trimmed = photo.trim();
-    if (trimmed.isEmpty || trimmed.toLowerCase() == 'null') return null;
-    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-      return trimmed;
-    }
-    final path = trimmed.startsWith('/') ? trimmed.substring(1) : trimmed;
-    return "https://stggems.vidyapp.com/$path";
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F7F7),
@@ -91,9 +30,7 @@ class _ProfileViewState extends State<ProfileView> {
 
           if (profile == null && isLoading) {
             return const Center(
-              child: CircularProgressIndicator(
-                color: Color(0xFF35419B),
-              ),
+              child: CircularProgressIndicator(color: Color(0xFF35419B)),
             );
           }
 
@@ -118,10 +55,7 @@ class _ProfileViewState extends State<ProfileView> {
                   const Gap(12),
                   const Text(
                     "Unable to load profile",
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                   ),
                   const Gap(12),
                   FilledButton(
@@ -237,9 +171,7 @@ class _ProfileViewState extends State<ProfileView> {
                                   if (reg != null &&
                                       reg.isNotEmpty &&
                                       reg != 'null') {
-                                    Clipboard.setData(
-                                      ClipboardData(text: reg),
-                                    );
+                                    Clipboard.setData(ClipboardData(text: reg));
                                     Get.snackbar(
                                       "Copied",
                                       "Registration number copied",
@@ -387,5 +319,66 @@ class _ProfileViewState extends State<ProfileView> {
         }),
       ),
     );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    authController = Get.find<AuthController>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadProfile();
+    });
+  }
+
+  Future<void> _loadProfile() async {
+    await authController.getProfile();
+    if (mounted && !_initialFetchDone) {
+      setState(() {
+        _initialFetchDone = true;
+      });
+    }
+  }
+
+  String _displayText(String? value, {String? fallback}) {
+    if (value != null && value.trim().isNotEmpty && value.trim() != 'null') {
+      return value.trim();
+    }
+    if (fallback != null &&
+        fallback.trim().isNotEmpty &&
+        fallback.trim() != 'null') {
+      return fallback.trim();
+    }
+    return "N/A";
+  }
+
+  String _displayName(ProfileModel profile) {
+    final full = profile.fullname?.trim();
+    if (full != null && full.isNotEmpty && full != 'null') {
+      return full;
+    }
+    final combined = [profile.firstName, profile.lastName]
+        .where((e) => e != null && e.trim().isNotEmpty && e.trim() != 'null')
+        .map((e) => e!.trim())
+        .join(' ');
+    return combined.isNotEmpty ? combined : "N/A";
+  }
+
+  String _formatDate(DateTime? date) {
+    if (date == null) return "N/A";
+    final year = date.year.toString().padLeft(4, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    final day = date.day.toString().padLeft(2, '0');
+    return "$year-$month-$day";
+  }
+
+  String? _resolvePhotoUrl(String? photo) {
+    if (photo == null) return null;
+    final trimmed = photo.trim();
+    if (trimmed.isEmpty || trimmed.toLowerCase() == 'null') return null;
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
+    }
+    final path = trimmed.startsWith('/') ? trimmed.substring(1) : trimmed;
+    return "https://stggems.vidyapp.com/$path";
   }
 }

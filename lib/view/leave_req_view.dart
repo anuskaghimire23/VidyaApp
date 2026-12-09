@@ -29,89 +29,119 @@ class LeaveRequestView extends GetView<LeaveRequestController> {
       ),
 
       body: Padding(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
         child: Obx(() {
-          if (controller.leaveRequests.isEmpty) {
-            return Center(
-              child: Text(
-                "No Leave Requests Yet",
-                style: TextStyle(color: Colors.grey, fontSize: 14),
-              ),
-            );
+          print("UI LEAVE COUNT: ${controller.leaveRequests.length}");
+
+          if (controller.isLoading.value) {
+            return const Center(child: CircularProgressIndicator());
           }
 
+          if (controller.leaveRequests.isEmpty) {
+            return const Center(child: Text("No Leave Requests Yet"));
+          }
+
+          // return ListView.builder(
+          //   itemCount: controller.leaveRequests.length,
+          //   itemBuilder: (context, index) {
+          //     final request = controller.leaveRequests[index];
+
+          //     return ListTile(
+          //       title: Text(request.subject ?? ""),
+          //       subtitle: Text(request.reason ?? ""),
+          //     );
+          //   },
+          // );
           return ListView.builder(
-            itemCount: controller.leaveRequests.length,
-            itemBuilder: (context, index) {
-              var request = controller.leaveRequests[index];
+  itemCount: controller.leaveRequests.length,
+  itemBuilder: (context, index) {
+    final request = controller.leaveRequests[index];
 
-              return Container(
-                margin: EdgeInsets.only(bottom: 15),
-                padding: EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(22),
+    Color statusColor;
+    IconData statusIcon;
+
+    if (request.status?.toLowerCase() == "approved") {
+      statusColor = Colors.green;
+      statusIcon = Icons.description;
+    } else if (request.status?.toLowerCase() == "rejected") {
+      statusColor = Colors.red;
+      statusIcon = Icons.disabled_by_default;
+    } else {
+      statusColor = Colors.orange;
+      statusIcon = Icons.pending_actions;
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 15),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+      ),
+
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+
+          // Date and Status Icon
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF0F1F5),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    "${controller.formatDate(request.dateFrom)} - ${controller.formatDate(request.dateTo)}",
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey,
+                    ),
+                  ),
                 ),
+              ),
 
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Date and Status
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Color(0xFFF0F1F5),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              "${controller.formatDate(request.fromDate)} - ${controller.formatDate(request.toDate)}",
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: Colors.grey,
-                              ),
-                            ),
-                          ),
-                        ),
+              const Gap(10),
 
-                        Gap(10),
+              Icon(
+                statusIcon,
+                color: statusColor,
+                size: 23,
+              ),
+            ],
+          ),
 
-                        Icon(
-                          Icons.pending_actions,
-                          color: Colors.orange,
-                          size: 23,
-                        ),
-                      ],
-                    ),
+          const Gap(12),
 
-                    Gap(12),
+          // Subject
+          Text(
+            request.subject ?? "",
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
 
-                    // Subject
-                    Text(
-                      request.subject,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+          const Gap(3),
 
-                    Gap(3),
-
-                    // Reason
-                    Text(
-                      request.reason,
-                      style: TextStyle(fontSize: 12, color: Colors.grey),
-                    ),
-                  ],
-                ),
-              );
-            },
-          );
+          // Reason
+          Text(
+            request.reason ?? "",
+            style: const TextStyle(
+              fontSize: 12,
+              color: Colors.grey,
+            ),
+          ),
+        ],
+      ),
+    );
+  },
+);
         }),
       ),
 

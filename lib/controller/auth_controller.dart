@@ -51,15 +51,18 @@ Future<void> login() async {
     );
 
     if (response.statusCode == 200) {
-      loginModel = LoginModel.fromJson(response.data);
-
-      // Save token
-      final storage = StorageController();
-
-      await storage.saveLogin(
-        loginModel!.accessToken!,
-        email.text.trim(),
+      loginModel = LoginModel.fromJson(
+        Map<String, dynamic>.from(response.data is Map ? response.data : {}),
       );
+
+      // Save token if present on top-level model (AuthService also saves nested token)
+      final token = loginModel?.accessToken;
+      if (token != null && token.trim().isNotEmpty) {
+        await StorageController().saveLogin(
+          token.trim(),
+          email.text.trim(),
+        );
+      }
 
       Get.snackbar(
         "Success",
@@ -161,6 +164,20 @@ Future<void> login() async {
       );
     } finally {
       isChangePasswordLoading.value = false;
+    }
+  }
+
+  // Logout
+  Future<void> logout() async {
+    try {
+      await AuthService.logout();
+    } catch (_) {
+    } finally {
+      await StorageController().deleteToken();
+      loginModel = null;
+      profile.value = null;
+      password.clear();
+      Get.offAllNamed(AppRoutes.login);
     }
   }
 

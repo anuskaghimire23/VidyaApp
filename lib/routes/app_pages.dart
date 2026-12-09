@@ -39,6 +39,7 @@ class AppPages {
     GetPage(name: AppRoutes.transportation, page: () => TransportationView()),
     GetPage(name: AppRoutes.news, page: () => NewsView()),
 
+
     //  GetPage(name: AppRoutes.resourceDetails, page: () => ResourceDetailView()),
     GetPage(
       name: AppRoutes.resources,

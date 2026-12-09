@@ -1,9 +1,10 @@
 
 import 'package:flutter/material.dart';
-// Used in dashboard in education categpory section
-class CategoryItem extends StatelessWidget {
+import 'package:flutter_svg/flutter_svg.dart';
 
-  final IconData icon;
+// Used in dashboard in education category section
+class CategoryItem extends StatelessWidget {
+  final String icon;
   final String title;
   final VoidCallback onTap;
 
@@ -19,30 +20,28 @@ class CategoryItem extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           children: [
-
             CircleAvatar(
               radius: 16,
-              backgroundColor: Color(0xFFF0F0F7),
-              child: Icon(
+              backgroundColor: const Color(0xFFF0F0F7),
+              child: SvgPicture.asset(
                 icon,
-                size: 18,
-                color: Color(0xFF35419B),
+                width: 18,
+                height: 18,
               ),
             ),
 
-            SizedBox(width: 12),
+            const SizedBox(width: 12),
 
             Text(
               title,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
             ),
-
           ],
         ),
       ),

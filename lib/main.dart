@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:vidya_app/bindings/controller_binding.dart';
+import 'package:vidya_app/controller/storage_controller.dart';
 import 'package:vidya_app/routes/app_pages.dart';
 import 'package:vidya_app/routes/app_routes.dart';
 
@@ -12,11 +12,20 @@ Future<void> main() async {
   // Initialize GetStorage before starting the app
   await GetStorage.init();
 
-  runApp(const MyApp());
+  final savedToken = StorageController().getToken();
+  final hasToken = savedToken != null && savedToken.trim().isNotEmpty;
+
+  runApp(
+    MyApp(
+      initialRoute: hasToken ? AppRoutes.dashboard : AppRoutes.login,
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final String? initialRoute;
+
+  const MyApp({super.key, this.initialRoute});
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +39,7 @@ class MyApp extends StatelessWidget {
       ),
       initialBinding: ControllerBindings(),
       getPages: AppPages.pages,
-      initialRoute: AppRoutes.login,
+      initialRoute: initialRoute ?? AppRoutes.login,
     );
   }
 }

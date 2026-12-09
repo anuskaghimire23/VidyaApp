@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
@@ -28,7 +27,6 @@ class ApplyLeaveView extends GetView<LeaveRequestController> {
             key: key,
             child: Column(
               children: [
-
                 Gap(20),
 
                 // w1 Subject
@@ -76,7 +74,6 @@ class ApplyLeaveView extends GetView<LeaveRequestController> {
                 // w3 Dates
                 Row(
                   children: [
-
                     Expanded(
                       child: Obx(() {
                         return InkWell(
@@ -155,9 +152,7 @@ class ApplyLeaveView extends GetView<LeaveRequestController> {
                             ),
                             child: Center(
                               child: Text(
-                                controller.formatDate(
-                                  controller.toDate.value,
-                                ),
+                                controller.formatDate(controller.toDate.value),
                                 style: TextStyle(
                                   fontSize: 10,
                                   color: Colors.grey,
@@ -168,7 +163,6 @@ class ApplyLeaveView extends GetView<LeaveRequestController> {
                         );
                       }),
                     ),
-
                   ],
                 ),
 
@@ -178,42 +172,34 @@ class ApplyLeaveView extends GetView<LeaveRequestController> {
                 SizedBox(
                   width: double.infinity,
                   height: 48,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Color(0xFF35419B),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
+                  child: Obx(
+                    () => FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF35419B),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
                       ),
-                    ),
-
-                    onPressed: () {
-
-                      if (key.currentState!.validate()) {
-
-                        controller.addRequest();
-
-                        Get.back();
-
-                        Get.snackbar(
-                          "Success",
-                          "Leave request submitted successfully",
-                        );
-
-                      }
-
-                    },
-
-                    child: Text(
-                      "Submit",
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
+                      onPressed: controller.isSubmitting.value
+                          ? null
+                          : () {
+                              if (key.currentState!.validate()) {
+                                controller.addRequest();
+                              }
+                            },
+                      child: controller.isSubmitting.value
+                          ? const CircularProgressIndicator(color: Colors.white)
+                          : const Text(
+                              "Submit",
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
                     ),
                   ),
                 ),
-
               ],
             ),
           ),

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:vidya_app/controller/auth_controller.dart';
 import 'package:vidya_app/controller/dashboard_controller.dart';
 import 'package:vidya_app/routes/app_routes.dart';
 import 'package:vidya_app/widgets/bottom_nav_bar_widgets.dart';
@@ -14,26 +16,28 @@ class DashboardView extends GetView<DashboardController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFF7F7FA),
+      backgroundColor: const Color(0xFFF7F7FA),
 
       body: Padding(
         padding: const EdgeInsets.all(8.0),
         child: SafeArea(
           child: SingleChildScrollView(
             child: Padding(
-              padding: EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // w1 Header
                   Row(
                     children: [
-                      CircleAvatar(radius: 20, child: Icon(Icons.person)),
-                      Gap(10),
+                      const CircleAvatar(radius: 20, child: Icon(Icons.person)),
+
+                      const Gap(10),
+
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
+                          children: const [
                             Text(
                               "Hi, Anuska!",
                               style: TextStyle(
@@ -54,7 +58,7 @@ class DashboardView extends GetView<DashboardController> {
 
                       // Profile Menu
                       PopupMenuButton<String>(
-                        icon: CircleAvatar(
+                        icon: const CircleAvatar(
                           backgroundColor: Colors.white,
                           child: Icon(
                             Icons.account_circle_outlined,
@@ -65,7 +69,7 @@ class DashboardView extends GetView<DashboardController> {
                         color: Colors.white,
                         elevation: 5,
                         position: PopupMenuPosition.under,
-                        offset: Offset(-150, 5),
+                        offset: const Offset(-150, 5),
 
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
@@ -83,16 +87,15 @@ class DashboardView extends GetView<DashboardController> {
                               textCancel: "No",
                               textConfirm: "Yes",
                               confirmTextColor: Colors.white,
-                              buttonColor: Color(0xFF35419B),
+                              buttonColor: const Color(0xFF35419B),
 
                               onCancel: () {
-                                Get.back(); // Stay on Dashboard
+                                Get.back();
                               },
 
                               onConfirm: () {
-                                Get.offAllNamed(
-                                  AppRoutes.login,
-                                ); // Navigate to Login
+                                Get.back();
+                                Get.find<AuthController>().logout();
                               },
                             );
                           }
@@ -100,7 +103,7 @@ class DashboardView extends GetView<DashboardController> {
 
                         itemBuilder: (context) => [
                           // Profile
-                          PopupMenuItem(
+                          const PopupMenuItem(
                             value: 'profile',
                             child: Row(
                               children: [
@@ -115,7 +118,7 @@ class DashboardView extends GetView<DashboardController> {
                           ),
 
                           // Change Password
-                          PopupMenuItem(
+                          const PopupMenuItem(
                             value: 'changePassword',
                             child: Row(
                               children: [
@@ -127,7 +130,7 @@ class DashboardView extends GetView<DashboardController> {
                           ),
 
                           // Logout
-                          PopupMenuItem(
+                          const PopupMenuItem(
                             value: 'logout',
                             child: Row(
                               children: [
@@ -142,7 +145,7 @@ class DashboardView extends GetView<DashboardController> {
                     ],
                   ),
 
-                  Gap(25),
+                  const Gap(25),
 
                   // w2 Term and Date
                   Row(
@@ -151,8 +154,9 @@ class DashboardView extends GetView<DashboardController> {
                         flex: 3,
                         child: Column(
                           children: [
+                            // Current Term
                             Container(
-                              padding: EdgeInsets.all(12),
+                              padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(15),
@@ -165,7 +169,7 @@ class DashboardView extends GetView<DashboardController> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
+                                      const Text(
                                         "CURRENT TERM",
                                         style: TextStyle(
                                           fontSize: 10,
@@ -173,12 +177,11 @@ class DashboardView extends GetView<DashboardController> {
                                         ),
                                       ),
 
-                                      // Dynamic Cycle
                                       Obx(() {
                                         if (controller
                                             .isDayCycleLoading
                                             .value) {
-                                          return SizedBox(
+                                          return const SizedBox(
                                             height: 18,
                                             width: 18,
                                             child: CircularProgressIndicator(
@@ -191,7 +194,7 @@ class DashboardView extends GetView<DashboardController> {
                                           controller.dayCycle.value == null
                                               ? "--"
                                               : "Cycle ${controller.dayCycle.value!.cycleCount ?? '--'}",
-                                          style: TextStyle(
+                                          style: const TextStyle(
                                             fontSize: 15,
                                             fontWeight: FontWeight.bold,
                                           ),
@@ -199,7 +202,7 @@ class DashboardView extends GetView<DashboardController> {
                                       }),
                                     ],
                                   ),
-                                  Icon(
+                                  const Icon(
                                     Icons.donut_large,
                                     color: Color(0xFF35419B),
                                   ),
@@ -207,10 +210,11 @@ class DashboardView extends GetView<DashboardController> {
                               ),
                             ),
 
-                            Gap(10),
+                            const Gap(10),
 
+                            // Day
                             Container(
-                              padding: EdgeInsets.all(12),
+                              padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(15),
@@ -223,7 +227,7 @@ class DashboardView extends GetView<DashboardController> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
+                                      const Text(
                                         "DAY",
                                         style: TextStyle(
                                           fontSize: 10,
@@ -231,12 +235,11 @@ class DashboardView extends GetView<DashboardController> {
                                         ),
                                       ),
 
-                                      // Dynamic Day
                                       Obx(() {
                                         if (controller
                                             .isDayCycleLoading
                                             .value) {
-                                          return SizedBox(
+                                          return const SizedBox(
                                             height: 18,
                                             width: 18,
                                             child: CircularProgressIndicator(
@@ -249,7 +252,7 @@ class DashboardView extends GetView<DashboardController> {
                                           controller.dayCycle.value == null
                                               ? "--"
                                               : "${controller.dayCycle.value!.dayCount ?? '--'}",
-                                          style: TextStyle(
+                                          style: const TextStyle(
                                             fontSize: 15,
                                             fontWeight: FontWeight.bold,
                                           ),
@@ -257,7 +260,8 @@ class DashboardView extends GetView<DashboardController> {
                                       }),
                                     ],
                                   ),
-                                  Icon(
+
+                                  const Icon(
                                     Icons.calendar_today,
                                     color: Color(0xFF35419B),
                                   ),
@@ -268,13 +272,14 @@ class DashboardView extends GetView<DashboardController> {
                         ),
                       ),
 
-                      Gap(10),
+                      const Gap(10),
 
+                      // Today Date
                       Expanded(
                         flex: 2,
                         child: Container(
                           height: 145,
-                          padding: EdgeInsets.all(12),
+                          padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(15),
@@ -283,13 +288,41 @@ class DashboardView extends GetView<DashboardController> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(
-                                Icons.school,
-                                color: Color(0xFF35419B),
-                                size: 30,
+                              Row(
+                                children: [
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Image.asset(
+                                        'assets/images/gems.png',
+                                        width: 30,
+                                        height: 30,
+                                        fit: BoxFit.contain,
+                                      ),
+                                    ],
+                                  ),
+                                  Gap(7),
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Image.asset(
+                                        'assets/images/academic.png',
+                                        width: 30,
+                                        height: 30,
+                                        fit: BoxFit.contain,
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
+
                               Gap(15),
-                              Text(
+
+                              const Text(
                                 "TODAY",
                                 style: TextStyle(
                                   fontSize: 10,
@@ -297,21 +330,19 @@ class DashboardView extends GetView<DashboardController> {
                                 ),
                               ),
 
-                              // Current Date
                               Text(
                                 DateFormat(
                                   'MMM d, yyyy',
                                 ).format(DateTime.now()),
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
                                 ),
                               ),
 
-                              // Current Weekday
                               Text(
                                 DateFormat('EEEE').format(DateTime.now()),
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
                                 ),
@@ -323,19 +354,19 @@ class DashboardView extends GetView<DashboardController> {
                     ],
                   ),
 
-                  Gap(25),
+                  const Gap(25),
 
                   // w3 Categories
-                  Text(
+                  const Text(
                     "Categories",
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
 
-                  Gap(12),
+                  const Gap(12),
 
                   // w4 Education Dropdown
                   Container(
-                    padding: EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
@@ -349,15 +380,17 @@ class DashboardView extends GetView<DashboardController> {
                           child: Row(
                             children: [
                               CircleAvatar(
-                                backgroundColor: Color(0xFFFFF5E5),
-                                child: Icon(
-                                  Icons.workspace_premium,
-                                  color: Colors.orange,
-                                  size: 20,
+                                backgroundColor: const Color(0xFFFFF5E5),
+                                child: SvgPicture.asset(
+                                  'assets/icons/education.svg',
+                                  width: 20,
+                                  height: 20,
                                 ),
                               ),
-                              Gap(12),
-                              Expanded(
+
+                              const Gap(12),
+
+                              const Expanded(
                                 child: Text(
                                   "Education",
                                   style: TextStyle(
@@ -366,6 +399,7 @@ class DashboardView extends GetView<DashboardController> {
                                   ),
                                 ),
                               ),
+
                               Obx(() {
                                 return Icon(
                                   controller.educationExpanded.value
@@ -379,16 +413,16 @@ class DashboardView extends GetView<DashboardController> {
 
                         Obx(() {
                           if (!controller.educationExpanded.value) {
-                            return SizedBox();
+                            return const SizedBox();
                           }
 
                           return Column(
                             children: [
-                              Gap(10),
+                              const Gap(10),
 
                               // Subjects
                               CategoryItem(
-                                icon: Icons.menu_book,
+                                icon: 'assets/icons/subjects.svg',
                                 title: "Subjects",
                                 onTap: () {
                                   Get.toNamed(AppRoutes.subjects);
@@ -397,7 +431,7 @@ class DashboardView extends GetView<DashboardController> {
 
                               // Assignments
                               CategoryItem(
-                                icon: Icons.assignment,
+                                icon: 'assets/icons/assignments.svg',
                                 title: "Assignments",
                                 onTap: () {
                                   Get.toNamed(AppRoutes.assignments);
@@ -406,11 +440,8 @@ class DashboardView extends GetView<DashboardController> {
 
                               // Resources
                               CategoryItem(
-                                icon: Icons.school,
+                                icon: 'assets/icons/resources.svg',
                                 title: "Resources",
-                                // onTap: () {
-                                //   Get.toNamed(AppRoutes.resources);
-                                // },
                                 onTap: () {
                                   Get.toNamed(
                                     AppRoutes.resources,
@@ -421,7 +452,7 @@ class DashboardView extends GetView<DashboardController> {
 
                               // My Attendance
                               CategoryItem(
-                                icon: Icons.cast_for_education,
+                                icon: 'assets/icons/attendance.svg',
                                 title: "My Attendance",
                                 onTap: () {
                                   Get.toNamed(AppRoutes.attendance);
@@ -434,9 +465,10 @@ class DashboardView extends GetView<DashboardController> {
                     ),
                   ),
 
-                  Gap(15),
+                  const Gap(15),
 
                   // w5 Other Categories
+
                   // Events and Finance
                   Row(
                     children: [
@@ -444,7 +476,7 @@ class DashboardView extends GetView<DashboardController> {
                         child: SmallCard(
                           title: "Events",
                           subtitle: "Go to Calendar",
-                          icon: Icons.event,
+                          icon: 'assets/icons/events.svg',
                           color: Colors.blue,
                           onTap: () {
                             Get.toNamed(AppRoutes.events);
@@ -452,13 +484,13 @@ class DashboardView extends GetView<DashboardController> {
                         ),
                       ),
 
-                      Gap(12),
+                      const Gap(12),
 
                       Expanded(
                         child: SmallCard(
                           title: "Finance",
                           subtitle: "Check Your Bills",
-                          icon: Icons.account_balance_wallet,
+                          icon: 'assets/icons/finance.svg',
                           color: Colors.orange,
                           onTap: () {
                             Get.toNamed(AppRoutes.finance);
@@ -468,7 +500,7 @@ class DashboardView extends GetView<DashboardController> {
                     ],
                   ),
 
-                  Gap(12),
+                  const Gap(12),
 
                   // Transportation and News
                   Row(
@@ -477,7 +509,7 @@ class DashboardView extends GetView<DashboardController> {
                         child: SmallCard(
                           title: "Transportation",
                           subtitle: "Track Your Bus",
-                          icon: Icons.directions_bus,
+                          icon: 'assets/icons/transportation.svg',
                           color: Colors.green,
                           onTap: () {
                             Get.toNamed(AppRoutes.transportation);
@@ -485,13 +517,13 @@ class DashboardView extends GetView<DashboardController> {
                         ),
                       ),
 
-                      Gap(12),
+                      const Gap(12),
 
                       Expanded(
                         child: SmallCard(
                           title: "News & Notice",
                           subtitle: "Go to News",
-                          icon: Icons.notifications,
+                          icon: 'assets/icons/news.svg',
                           color: Colors.pink,
                           onTap: () {
                             Get.toNamed(AppRoutes.news);
@@ -501,17 +533,16 @@ class DashboardView extends GetView<DashboardController> {
                     ],
                   ),
 
-                  Gap(20),
+                  const Gap(20),
                 ],
               ),
             ),
           ),
         ),
       ),
+
       // w6 Bottom Navigation
-      bottomNavigationBar: BottomNavBar(currentIndex: 0),
+      bottomNavigationBar: const BottomNavBar(currentIndex: 0),
     );
   }
-
-  // Small Dashboard Cards
 }
