@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:vidya_app/bindings/appointment_binding.dart';
 // Bindings
 import 'package:vidya_app/bindings/dashboard_binding.dart';
 import 'package:vidya_app/bindings/leave_request_binding.dart';
@@ -21,6 +22,8 @@ import 'package:vidya_app/view/academics/resource_detail_view.dart';
 import 'package:vidya_app/view/apply_leave_view.dart';
 import 'package:vidya_app/view/academics/assignment_view.dart';
 import 'package:vidya_app/view/academics/attendance_view.dart';
+import 'package:vidya_app/view/appointment_staff_view.dart';
+import 'package:vidya_app/view/appointment_view.dart';
 import 'package:vidya_app/view/change_password_view.dart';
 import 'package:vidya_app/view/dashboard_view.dart';
 import 'package:vidya_app/view/event_view.dart';
@@ -29,6 +32,7 @@ import 'package:vidya_app/view/forgot_password_view.dart';
 import 'package:vidya_app/view/leave_req_view.dart';
 import 'package:vidya_app/view/login_view.dart';
 import 'package:vidya_app/view/message_view.dart';
+import 'package:vidya_app/view/my_appointments_view.dart';
 import 'package:vidya_app/view/news_view.dart';
 import 'package:vidya_app/view/profile_view.dart';
 import 'package:vidya_app/view/academics/resources_view.dart';
@@ -146,6 +150,32 @@ class AppPages {
           Get.put<EventController>(EventController());
         }
       }),
+    ),
+
+    GetPage(
+      name: AppRoutes.appointments,
+      page: () => const AppointmentView(),
+      binding: AppointmentBinding(),
+    ),
+    // Appointment Home
+    GetPage(
+      name: AppRoutes.appointments,
+      page: () => const AppointmentView(),
+      binding: AppointmentBinding(),
+    ),
+
+    // Staff List and Booking
+    GetPage(
+      name: AppRoutes.appointmentStaff,
+      page: () => const AppointmentStaffView(),
+      binding: AppointmentBinding(),
+    ),
+
+    // My Appointment Requests
+    GetPage(
+      name: AppRoutes.myAppointments,
+      page: () => const MyAppointmentsView(),
+      binding: AppointmentBinding(),
     ),
   ];
 }

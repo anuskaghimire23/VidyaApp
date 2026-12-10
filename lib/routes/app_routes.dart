@@ -23,4 +23,10 @@ class AppRoutes {
   static String finance = "/finance";
   static String transportation = "/transportation";
   static String news = "/news";
+
+static const String appointments = '/appointments';
+static const String appointmentStaff = '/appointment-staff';
+static const String myAppointments = '/my-appointments';
+static const String appointmentDetails = '/appointment-details';
+
 }

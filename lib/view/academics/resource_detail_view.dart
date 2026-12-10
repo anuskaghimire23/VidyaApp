@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:get/get.dart';
@@ -8,12 +7,10 @@ class ResourceDetailView extends StatefulWidget {
   const ResourceDetailView({super.key});
 
   @override
-  State<ResourceDetailView> createState() =>
-      _ResourceDetailViewState();
+  State<ResourceDetailView> createState() => _ResourceDetailViewState();
 }
 
 class _ResourceDetailViewState extends State<ResourceDetailView> {
-
   final controller = Get.find<AssignmentResourceController>();
 
   @override
@@ -39,19 +36,14 @@ class _ResourceDetailViewState extends State<ResourceDetailView> {
       ),
 
       body: Obx(() {
-
         if (controller.isDetailLoading.value) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+          return const Center(child: CircularProgressIndicator());
         }
 
         final resource = controller.selectedResource.value;
 
         if (resource == null) {
-          return const Center(
-            child: Text('Resource not found'),
-          );
+          return const Center(child: Text('Resource not found'));
         }
 
         return SingleChildScrollView(
@@ -60,7 +52,6 @@ class _ResourceDetailViewState extends State<ResourceDetailView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               // File preview placeholder
               Container(
                 height: 190,
@@ -83,11 +74,7 @@ class _ResourceDetailViewState extends State<ResourceDetailView> {
                 title: 'Resource Information',
                 child: Column(
                   children: [
-
-                    _infoRow(
-                      'Subject',
-                      resource.subjectName ?? '-',
-                    ),
+                    _infoRow('Subject', resource.subjectName ?? '-'),
 
                     _infoRow(
                       'File Type',
@@ -109,9 +96,8 @@ class _ResourceDetailViewState extends State<ResourceDetailView> {
                     _infoRow(
                       'Teacher',
                       '${resource.creator?.firstName ?? ''} '
-                      '${resource.creator?.lastName ?? ''}',
+                          '${resource.creator?.lastName ?? ''}',
                     ),
-
                   ],
                 ),
               ),
@@ -130,13 +116,11 @@ class _ResourceDetailViewState extends State<ResourceDetailView> {
                       margin: Margins.zero,
                       padding: HtmlPaddings.zero,
                     ),
-                    "p": Style(
-                      margin: Margins.zero,
-                    ),
+                    "p": Style(margin: Margins.zero),
                   },
                 ),
               ),
-              
+
               const SizedBox(height: 16),
 
               // Files
@@ -160,7 +144,6 @@ class _ResourceDetailViewState extends State<ResourceDetailView> {
                         }).toList(),
                       ),
               ),
-
             ],
           ),
         );
@@ -168,10 +151,7 @@ class _ResourceDetailViewState extends State<ResourceDetailView> {
     );
   }
 
-  Widget _section({
-    required String title,
-    required Widget child,
-  }) {
+  Widget _section({required String title, required Widget child}) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -183,19 +163,14 @@ class _ResourceDetailViewState extends State<ResourceDetailView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           Text(
             title,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
 
           const Divider(height: 22),
 
           child,
-
         ],
       ),
     );
@@ -207,26 +182,18 @@ class _ResourceDetailViewState extends State<ResourceDetailView> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-
           Text(
             title,
-            style: TextStyle(
-              color: Colors.grey.shade600,
-              fontSize: 13,
-            ),
+            style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
           ),
 
           Flexible(
             child: Text(
               value,
               textAlign: TextAlign.right,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
             ),
           ),
-
         ],
       ),
     );

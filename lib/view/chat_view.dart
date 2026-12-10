@@ -1,24 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
 import 'package:vidya_app/controller/message_controller.dart';
 import 'package:vidya_app/view/individual_chat_view.dart';
 
 class ChatView extends GetView<MessageController> {
   const ChatView({super.key});
-
-  static const Color primaryColor = Color(0xFF35419B);
-
-  String? resolvePhotoUrl(String? photo) {
-    if (photo == null) return null;
-
-    final trimmed = photo.trim();
-
-    if (trimmed.isEmpty || trimmed.toLowerCase() == 'null') {
+static const Color primaryColor = Color(0xFF35419B);
+String? resolvePhotoUrl(String? photo) {
+ if (photo == null) return null;
+final trimmed = photo.trim();
+if (trimmed.isEmpty || trimmed.toLowerCase() == 'null') {
       return null;
     }
-
-    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
       return trimmed;
     }
 
