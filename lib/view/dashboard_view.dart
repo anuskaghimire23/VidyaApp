@@ -39,17 +39,28 @@ class DashboardView extends GetView<DashboardController> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Obx(() {
-                              final profile = authController.profile.value;
+                            // Obx(() {
+                            //   final profile = authController.profile.value;
 
-                              return Text(
-                                "Hi, ${profile?.firstName ?? 'User'}!",
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              );
-                            }),
+                            //   return Text(
+                            //     "Hi, ${profile?.firstName ?? 'User'}!",
+                            //     style: const TextStyle(
+                            //       fontSize: 16,
+                            //       fontWeight: FontWeight.bold,
+                            //     ),
+                            //   );
+                            // }),
+                             Obx(() {
+  final profile = controller.authController.profile.value;
+
+  return Text(
+    "Hi, ${profile?.firstName?.isNotEmpty == true ? profile!.firstName : 'User'}!",
+    style: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.bold,
+    ),
+  );
+}),
                             const Text(
                               "Have a great day!",
                               style: TextStyle(

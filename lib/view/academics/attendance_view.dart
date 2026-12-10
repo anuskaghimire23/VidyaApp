@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vidya_app/controller/attendance_controller.dart';
@@ -24,9 +23,11 @@ class _AttendanceViewState extends State<AttendanceView> {
   @override
   void initState() {
     super.initState();
+
     controller = Get.isRegistered<AttendanceController>()
         ? Get.find<AttendanceController>()
         : Get.put(AttendanceController());
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadAttendance();
     });
@@ -34,6 +35,7 @@ class _AttendanceViewState extends State<AttendanceView> {
 
   Future<void> _loadAttendance() async {
     await controller.fetchAttendance();
+
     if (mounted && !_initialFetchDone) {
       setState(() {
         _initialFetchDone = true;
@@ -45,8 +47,11 @@ class _AttendanceViewState extends State<AttendanceView> {
     final month = item.month;
     final year = item.year;
 
-    if (item.monthLabel != null && item.monthLabel!.trim().isNotEmpty) {
-      return year != null ? '${item.monthLabel} $year' : item.monthLabel!;
+    if (item.monthLabel != null &&
+        item.monthLabel!.trim().isNotEmpty) {
+      return year != null
+          ? '${item.monthLabel} $year'
+          : item.monthLabel!;
     }
 
     if (month == null || month < 1 || month > 12) {
@@ -67,6 +72,7 @@ class _AttendanceViewState extends State<AttendanceView> {
       'Falgun',
       'Chaitra',
     ];
+
     const adMonths = [
       'January',
       'February',
@@ -84,6 +90,7 @@ class _AttendanceViewState extends State<AttendanceView> {
 
     final isBs = year != null && year >= 2070;
     final name = isBs ? bsMonths[month - 1] : adMonths[month - 1];
+
     return year != null ? '$name $year' : name;
   }
 
@@ -102,9 +109,7 @@ class _AttendanceViewState extends State<AttendanceView> {
               child: Row(
                 children: [
                   IconButton(
-                    onPressed: () {
-                      Get.back();
-                    },
+                    onPressed: () => Get.back(),
                     icon: const Icon(
                       Icons.arrow_back_ios,
                       color: Colors.white,
@@ -132,16 +137,21 @@ class _AttendanceViewState extends State<AttendanceView> {
             Expanded(
               child: Obx(() {
                 if (controller.isLoading.value ||
-                    (!_initialFetchDone && controller.attendanceList.isEmpty)) {
+                    (!_initialFetchDone &&
+                        controller.attendanceList.isEmpty)) {
                   return const Center(
-                    child: CircularProgressIndicator(color: _primaryBlue),
+                    child: CircularProgressIndicator(
+                      color: _primaryBlue,
+                    ),
                   );
                 }
 
                 if (controller.errorMessage.value.isNotEmpty) {
                   return Center(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                      ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -168,19 +178,25 @@ class _AttendanceViewState extends State<AttendanceView> {
                       physics: const AlwaysScrollableScrollPhysics(),
                       children: const [
                         SizedBox(height: 200),
-                        Center(child: Text("No attendance records found")),
+                        Center(
+                          child: Text("No attendance records found"),
+                        ),
                       ],
                     ),
                   );
                 }
 
                 final isYearly = controller.selectedTab.value == 1;
-                final presentPercent = controller.activeAttendancePercent;
-                final presentRatio = controller.activePresentRatio;
+
+                final presentPercent =
+                    controller.activeAttendancePercent;
+
+                final presentRatio =
+                    controller.activePresentRatio;
 
                 return Column(
                   children: [
-                    // Monthly / Yearly Toggle Bar
+                    // Monthly / Yearly Toggle
                     Container(
                       color: Colors.white,
                       padding: const EdgeInsets.symmetric(
@@ -214,16 +230,23 @@ class _AttendanceViewState extends State<AttendanceView> {
                         color: _primaryBlue,
                         onRefresh: _loadAttendance,
                         child: SingleChildScrollView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.fromLTRB(14, 16, 14, 24),
+                          physics:
+                              const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.fromLTRB(
+                            14,
+                            16,
+                            14,
+                            24,
+                          ),
                           child: Column(
                             children: [
-                              // Main Chart Card
+                              // Main Attendance Chart Card
                               Container(
                                 width: double.infinity,
                                 decoration: BoxDecoration(
                                   color: Colors.white,
-                                  borderRadius: BorderRadius.circular(18),
+                                  borderRadius:
+                                      BorderRadius.circular(18),
                                   border: Border.all(
                                     color: const Color(0xFFE5E7EB),
                                     width: 1,
@@ -231,48 +254,82 @@ class _AttendanceViewState extends State<AttendanceView> {
                                 ),
                                 child: Column(
                                   children: [
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 34,
-                                      ),
-                                      child: SizedBox(
-                                        width: 220,
-                                        height: 210,
-                                        child: Stack(
-                                          alignment: Alignment.center,
-                                          children: [
-                                            CustomPaint(
-                                              size: const Size(210, 210),
-                                              painter: _AttendanceArcPainter(
-                                                presentRatio: presentRatio,
-                                                hasData:
-                                                    (controller.activePresent +
-                                                        controller
-                                                            .activeAbsent) >
-                                                    0,
-                                              ),
+                                    // MONTHLY = BAR CHART
+                                    // YEARLY = CIRCULAR CHART
+                                    if (!isYearly)
+                                      Padding(
+                                        padding:
+                                            const EdgeInsets.fromLTRB(
+                                          12,
+                                          24,
+                                          12,
+                                          18,
+                                        ),
+                                        child: SizedBox(
+                                          width: double.infinity,
+                                          height: 300,
+                                          child: CustomPaint(
+                                            painter:
+                                                _MonthlyAttendanceBarPainter(
+                                              records:
+                                                  controller.attendanceList,
                                             ),
-                                            Container(
-                                              width: 108,
-                                              height: 108,
-                                              decoration: const BoxDecoration(
-                                                color: _pillLavender,
-                                                shape: BoxShape.circle,
-                                              ),
-                                              alignment: Alignment.center,
-                                              child: Text(
-                                                "${presentPercent.toStringAsFixed(1)}%",
-                                                style: const TextStyle(
-                                                  color: _primaryBlue,
-                                                  fontSize: 20,
-                                                  fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      )
+                                    else
+                                      Padding(
+                                        padding:
+                                            const EdgeInsets.symmetric(
+                                          vertical: 34,
+                                        ),
+                                        child: SizedBox(
+                                          width: 220,
+                                          height: 210,
+                                          child: Stack(
+                                            alignment: Alignment.center,
+                                            children: [
+                                              CustomPaint(
+                                                size: const Size(
+                                                  210,
+                                                  210,
+                                                ),
+                                                painter:
+                                                    _AttendanceArcPainter(
+                                                  presentRatio:
+                                                      presentRatio,
+                                                  hasData: (controller
+                                                              .activePresent +
+                                                          controller
+                                                              .activeAbsent) >
+                                                      0,
                                                 ),
                                               ),
-                                            ),
-                                          ],
+                                              Container(
+                                                width: 108,
+                                                height: 108,
+                                                decoration:
+                                                    const BoxDecoration(
+                                                  color: _pillLavender,
+                                                  shape: BoxShape.circle,
+                                                ),
+                                                alignment:
+                                                    Alignment.center,
+                                                child: Text(
+                                                  "${presentPercent.toStringAsFixed(1)}%",
+                                                  style:
+                                                      const TextStyle(
+                                                    color: _primaryBlue,
+                                                    fontSize: 20,
+                                                    fontWeight:
+                                                        FontWeight.bold,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
-                                    ),
 
                                     const Divider(
                                       height: 1,
@@ -280,9 +337,10 @@ class _AttendanceViewState extends State<AttendanceView> {
                                       color: Color(0xFFEEEEEE),
                                     ),
 
-                                    // Present / Absent Legend
+                                    // Legend
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(
+                                      padding:
+                                          const EdgeInsets.symmetric(
                                         vertical: 16,
                                         horizontal: 24,
                                       ),
@@ -310,9 +368,12 @@ class _AttendanceViewState extends State<AttendanceView> {
                               // Bottom Summary Section
                               if (isYearly)
                                 _buildSummaryRow(
-                                  percent: controller.yearlyOverallPercent,
-                                  presentDays: controller.totalPresentYearly,
-                                  absentDays: controller.totalAbsentYearly,
+                                  percent:
+                                      controller.yearlyOverallPercent,
+                                  presentDays:
+                                      controller.totalPresentYearly,
+                                  absentDays:
+                                      controller.totalAbsentYearly,
                                   title: "All",
                                   subtitle1:
                                       "Total Leave Days: ${controller.totalLeaveYearly}",
@@ -322,22 +383,29 @@ class _AttendanceViewState extends State<AttendanceView> {
                               else
                                 ListView.separated(
                                   shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  itemCount: controller.attendanceList.length,
+                                  physics:
+                                      const NeverScrollableScrollPhysics(),
+                                  itemCount:
+                                      controller.attendanceList.length,
                                   separatorBuilder: (_, _) =>
                                       const SizedBox(height: 14),
                                   itemBuilder: (context, index) {
                                     final item =
                                         controller.attendanceList[index];
+
                                     final isSelected =
-                                        controller.selectedMonthIndex.value ==
-                                        index;
+                                        controller.selectedMonthIndex
+                                                .value ==
+                                            index;
+
                                     return InkWell(
-                                      borderRadius: BorderRadius.circular(14),
+                                      borderRadius:
+                                          BorderRadius.circular(14),
                                       onTap: () =>
                                           controller.selectMonth(index),
                                       child: Container(
-                                        padding: const EdgeInsets.symmetric(
+                                        padding:
+                                            const EdgeInsets.symmetric(
                                           horizontal: 8,
                                           vertical: 10,
                                         ),
@@ -347,24 +415,28 @@ class _AttendanceViewState extends State<AttendanceView> {
                                                   alpha: 0.6,
                                                 )
                                               : Colors.transparent,
-                                          borderRadius: BorderRadius.circular(
-                                            14,
-                                          ),
+                                          borderRadius:
+                                              BorderRadius.circular(14),
                                         ),
                                         child: _buildSummaryRow(
-                                          percent: controller.percentForRecord(
+                                          percent:
+                                              controller.percentForRecord(
                                             item,
                                           ),
-                                          presentDays: item.totalPresent ?? 0,
-                                          absentDays: item.totalAbsent ?? 0,
-                                          title: _formatMonthTitle(item),
+                                          presentDays:
+                                              item.totalPresent ?? 0,
+                                          absentDays:
+                                              item.totalAbsent ?? 0,
+                                          title:
+                                              _formatMonthTitle(item),
                                           subtitle1:
                                               "Total Days: ${item.totalDays ?? ((item.totalPresent ?? 0) + (item.totalAbsent ?? 0))}",
                                           subtitle2:
                                               (item.totalLeave != null ||
-                                                  item.totalHolidays != null)
-                                              ? "Leave: ${item.totalLeave ?? 0}  •  Holidays: ${item.totalHolidays ?? 0}"
-                                              : null,
+                                                      item.totalHolidays !=
+                                                          null)
+                                                  ? "Leave: ${item.totalLeave ?? 0}  •  Holidays: ${item.totalHolidays ?? 0}"
+                                                  : null,
                                         ),
                                       ),
                                     );
@@ -385,6 +457,7 @@ class _AttendanceViewState extends State<AttendanceView> {
     );
   }
 
+  // Tab Button
   Widget _tabButton({
     required String label,
     required bool isSelected,
@@ -395,7 +468,9 @@ class _AttendanceViewState extends State<AttendanceView> {
       child: Container(
         height: 44,
         decoration: BoxDecoration(
-          color: isSelected ? _pillLavender : Colors.transparent,
+          color: isSelected
+              ? _pillLavender
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(22),
         ),
         alignment: Alignment.center,
@@ -404,21 +479,29 @@ class _AttendanceViewState extends State<AttendanceView> {
           style: TextStyle(
             color: isSelected ? _primaryBlue : Colors.grey,
             fontSize: 15,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            fontWeight:
+                isSelected ? FontWeight.w600 : FontWeight.w500,
           ),
         ),
       ),
     );
   }
 
-  Widget _legendItem({required Color color, required String label}) {
+  // Legend
+  Widget _legendItem({
+    required Color color,
+    required String label,
+  }) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           width: 12,
           height: 12,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+          ),
         ),
         const SizedBox(width: 8),
         Text(
@@ -433,6 +516,7 @@ class _AttendanceViewState extends State<AttendanceView> {
     );
   }
 
+  // Summary Row
   Widget _buildSummaryRow({
     required double percent,
     required int presentDays,
@@ -442,7 +526,10 @@ class _AttendanceViewState extends State<AttendanceView> {
     String? subtitle2,
   }) {
     final total = presentDays + absentDays;
-    final ratio = total > 0 ? (presentDays / total).clamp(0.0, 1.0) : 0.0;
+
+    final ratio = total > 0
+        ? (presentDays / total).clamp(0.0, 1.0)
+        : 0.0;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -487,13 +574,19 @@ class _AttendanceViewState extends State<AttendanceView> {
               const SizedBox(height: 3),
               Text(
                 subtitle1,
-                style: const TextStyle(fontSize: 10.5, color: Colors.black87),
+                style: const TextStyle(
+                  fontSize: 10.5,
+                  color: Colors.black87,
+                ),
               ),
               if (subtitle2 != null) ...[
                 const SizedBox(height: 2),
                 Text(
                   subtitle2,
-                  style: const TextStyle(fontSize: 10.5, color: Colors.black87),
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    color: Colors.black87,
+                  ),
                 ),
               ],
             ],
@@ -503,23 +596,35 @@ class _AttendanceViewState extends State<AttendanceView> {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _daysStat(color: _primaryBlue, days: presentDays),
+            _daysStat(
+              color: _primaryBlue,
+              days: presentDays,
+            ),
             const SizedBox(width: 10),
-            _daysStat(color: _absentPink, days: absentDays),
+            _daysStat(
+              color: _absentPink,
+              days: absentDays,
+            ),
           ],
         ),
       ],
     );
   }
 
-  Widget _daysStat({required Color color, required int days}) {
+  Widget _daysStat({
+    required Color color,
+    required int days,
+  }) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           width: 10,
           height: 10,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+          ),
         ),
         const SizedBox(width: 5),
         Text(
@@ -535,20 +640,240 @@ class _AttendanceViewState extends State<AttendanceView> {
   }
 }
 
+// MONTHLY ATTENDANCE BAR CHART
+class _MonthlyAttendanceBarPainter extends CustomPainter {
+  final List<AttendanceModel> records;
+
+  _MonthlyAttendanceBarPainter({
+    required this.records,
+  });
+
+  static const Color blue = Color(0xFF35419B);
+  static const Color pink = Color(0xFFF50057);
+  static const Color axisColor = Color(0xFFEEEEEE);
+  static const Color textColor = Color(0xFF999999);
+
+  String _monthName(AttendanceModel item) {
+    if (item.monthLabel != null &&
+        item.monthLabel!.trim().isNotEmpty) {
+      final name = item.monthLabel!.trim().split(' ').first;
+
+      return name.length > 3
+          ? name.substring(0, 3)
+          : name;
+    }
+
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+
+    final month = item.month;
+
+    if (month == null || month < 1 || month > 12) {
+      return '';
+    }
+
+    return months[month - 1];
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (records.isEmpty) return;
+
+    const left = 34.0;
+    const right = 10.0;
+    const top = 12.0;
+    const bottom = 38.0;
+
+    final chartWidth = size.width - left - right;
+    final chartHeight = size.height - top - bottom;
+
+    final maxValue = records.fold<int>(
+      0,
+      (previous, item) {
+        final total =
+            (item.totalPresent ?? 0) +
+            (item.totalAbsent ?? 0);
+
+        return total > previous ? total : previous;
+      },
+    );
+
+    final maxY = maxValue == 0
+        ? 10.0
+        : ((maxValue / 5).ceil() * 5).toDouble();
+
+    // Grid lines and Y-axis labels
+    final gridPaint = Paint()
+      ..color = axisColor
+      ..strokeWidth = 1;
+
+    for (int i = 0; i <= 4; i++) {
+      final y = top + chartHeight -
+          (chartHeight * i / 4);
+
+      canvas.drawLine(
+        Offset(left, y),
+        Offset(size.width - right, y),
+        gridPaint,
+      );
+
+      final value = (maxY * i / 4).round();
+
+      final text = TextPainter(
+        text: TextSpan(
+          text: value.toString(),
+          style: const TextStyle(
+            color: textColor,
+            fontSize: 10,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      );
+
+      text.layout();
+
+      text.paint(
+        canvas,
+        Offset(
+          left - text.width - 7,
+          y - text.height / 2,
+        ),
+      );
+    }
+
+    final slotWidth = chartWidth / records.length;
+
+    final barWidth = math.min(
+      20.0,
+      slotWidth * 0.42,
+    );
+
+    for (int i = 0; i < records.length; i++) {
+      final item = records[i];
+
+      final present =
+          (item.totalPresent ?? 0).toDouble();
+
+      final absent =
+          (item.totalAbsent ?? 0).toDouble();
+
+      final centerX = left + slotWidth * (i + 0.5);
+
+      final absentHeight =
+          (absent / maxY) * chartHeight;
+
+      final presentHeight =
+          (present / maxY) * chartHeight;
+
+      final baseY = top + chartHeight;
+
+      // Absent - Pink
+      if (absent > 0) {
+        final absentRect = Rect.fromLTWH(
+          centerX - barWidth / 2,
+          baseY - absentHeight,
+          barWidth,
+          absentHeight,
+        );
+
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            absentRect,
+            const Radius.circular(5),
+          ),
+          Paint()..color = pink,
+        );
+      }
+
+      // Present - Blue
+      if (present > 0) {
+        final presentRect = Rect.fromLTWH(
+          centerX - barWidth / 2,
+          baseY - absentHeight - presentHeight,
+          barWidth,
+          presentHeight,
+        );
+
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            presentRect,
+            const Radius.circular(5),
+          ),
+          Paint()..color = blue,
+        );
+      }
+
+      // Month labels
+      final monthText = TextPainter(
+        text: TextSpan(
+          text: _monthName(item),
+          style: const TextStyle(
+            color: textColor,
+            fontSize: 10,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      );
+
+      monthText.layout();
+
+      monthText.paint(
+        canvas,
+        Offset(
+          centerX - monthText.width / 2,
+          baseY + 12,
+        ),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(
+    covariant _MonthlyAttendanceBarPainter oldDelegate,
+  ) {
+    return true;
+  }
+}
+
+// YEARLY CIRCULAR ATTENDANCE CHART
 class _AttendanceArcPainter extends CustomPainter {
-  _AttendanceArcPainter({required this.presentRatio, required this.hasData});
+  _AttendanceArcPainter({
+    required this.presentRatio,
+    required this.hasData,
+  });
 
   final double presentRatio;
   final bool hasData;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = (math.min(size.width, size.height) / 2) - 16;
-    final rect = Rect.fromCircle(center: center, radius: radius);
+    final center = Offset(
+      size.width / 2,
+      size.height / 2,
+    );
 
-    const startAngle = 3 * math.pi / 4; // 135 deg (bottom-left)
-    const totalSweep = 3 * math.pi / 2; // 270 deg (to bottom-right)
+    final radius =
+        (math.min(size.width, size.height) / 2) - 16;
+
+    final rect = Rect.fromCircle(
+      center: center,
+      radius: radius,
+    );
+
+    const startAngle = 3 * math.pi / 4;
+    const totalSweep = 3 * math.pi / 2;
 
     if (!hasData) {
       final trackPaint = Paint()
@@ -556,7 +881,15 @@ class _AttendanceArcPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 22
         ..strokeCap = StrokeCap.round;
-      canvas.drawArc(rect, startAngle, totalSweep, false, trackPaint);
+
+      canvas.drawArc(
+        rect,
+        startAngle,
+        totalSweep,
+        false,
+        trackPaint,
+      );
+
       return;
     }
 
@@ -569,6 +902,7 @@ class _AttendanceArcPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 7
         ..strokeCap = StrokeCap.round;
+
       canvas.drawArc(
         rect,
         startAngle + presentSweep,
@@ -584,17 +918,27 @@ class _AttendanceArcPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 24
         ..strokeCap = StrokeCap.round;
-      canvas.drawArc(rect, startAngle, presentSweep, false, presentPaint);
+
+      canvas.drawArc(
+        rect,
+        startAngle,
+        presentSweep,
+        false,
+        presentPaint,
+      );
     }
   }
 
   @override
-  bool shouldRepaint(covariant _AttendanceArcPainter oldDelegate) {
+  bool shouldRepaint(
+    covariant _AttendanceArcPainter oldDelegate,
+  ) {
     return oldDelegate.presentRatio != presentRatio ||
         oldDelegate.hasData != hasData;
   }
 }
 
+// MINI SUMMARY RING
 class _MiniAttendanceRingPainter extends CustomPainter {
   _MiniAttendanceRingPainter({
     required this.presentRatio,
@@ -606,21 +950,39 @@ class _MiniAttendanceRingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = (math.min(size.width, size.height) / 2) - 4;
-    final rect = Rect.fromCircle(center: center, radius: radius);
+    final center = Offset(
+      size.width / 2,
+      size.height / 2,
+    );
+
+    final radius =
+        (math.min(size.width, size.height) / 2) - 4;
+
+    final rect = Rect.fromCircle(
+      center: center,
+      radius: radius,
+    );
 
     if (!hasData) {
       final trackPaint = Paint()
         ..color = const Color(0xFFE5E7EB)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4;
-      canvas.drawArc(rect, 0, 2 * math.pi, false, trackPaint);
+
+      canvas.drawArc(
+        rect,
+        0,
+        2 * math.pi,
+        false,
+        trackPaint,
+      );
+
       return;
     }
 
     const totalSweep = 2 * math.pi;
     const startAngle = math.pi / 4;
+
     final presentSweep = totalSweep * presentRatio;
     final absentSweep = totalSweep - presentSweep;
 
@@ -629,6 +991,7 @@ class _MiniAttendanceRingPainter extends CustomPainter {
         ..color = const Color(0xFFF50057)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4.2;
+
       canvas.drawArc(
         rect,
         startAngle + presentSweep,
@@ -643,12 +1006,21 @@ class _MiniAttendanceRingPainter extends CustomPainter {
         ..color = const Color(0xFF35419B)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4.2;
-      canvas.drawArc(rect, startAngle, presentSweep, false, presentPaint);
+
+      canvas.drawArc(
+        rect,
+        startAngle,
+        presentSweep,
+        false,
+        presentPaint,
+      );
     }
   }
 
   @override
-  bool shouldRepaint(covariant _MiniAttendanceRingPainter oldDelegate) {
+  bool shouldRepaint(
+    covariant _MiniAttendanceRingPainter oldDelegate,
+  ) {
     return oldDelegate.presentRatio != presentRatio ||
         oldDelegate.hasData != hasData;
   }

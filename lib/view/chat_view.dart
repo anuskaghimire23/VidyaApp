@@ -1,234 +1,386 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:vidya_app/controller/chat_contoller.dart';
 
-import 'individual_chat_view.dart';
+import 'package:vidya_app/controller/message_controller.dart';
+import 'package:vidya_app/view/individual_chat_view.dart';
 
-class ChatView extends StatefulWidget {
+class ChatView extends GetView<MessageController> {
   const ChatView({super.key});
 
-  @override
-  State<ChatView> createState() => _ChatViewState();
-}
+  static const Color primaryColor = Color(0xFF35419B);
 
-class _ChatViewState extends State<ChatView> {
-  final controller = Get.find<ChatController>();
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      controller.loadChat();
-    });
-  }
-
-  String? _resolvePhotoUrl(String? photo) {
+  String? resolvePhotoUrl(String? photo) {
     if (photo == null) return null;
+
     final trimmed = photo.trim();
-    if (trimmed.isEmpty || trimmed.toLowerCase() == 'null') return null;
+
+    if (trimmed.isEmpty || trimmed.toLowerCase() == 'null') {
+      return null;
+    }
+
     if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
       return trimmed;
     }
+
     final path = trimmed.startsWith('/') ? trimmed.substring(1) : trimmed;
+
     return 'https://stggems.vidyapp.com/$path';
   }
 
-  String _initialFor(String? name) {
-    final trimmed = (name ?? '').trim();
-    if (trimmed.isEmpty) return 'C';
-    return trimmed[0].toUpperCase();
-  }
+  Widget buildAvatar(String? photo, String? name, {double size = 48}) {
+    final photoUrl = resolvePhotoUrl(photo);
 
-  Widget _buildAvatar(String? photo, String? name) {
-    final photoUrl = _resolvePhotoUrl(photo);
-    final initial = _initialFor(name);
+    final initial = (name?.trim().isNotEmpty == true)
+        ? name!.trim()[0].toUpperCase()
+        : 'U';
 
     return CircleAvatar(
-      backgroundColor: const Color(0xFF35419B).withValues(alpha: 0.1),
-      child: photoUrl != null
-          ? ClipOval(
-              child: Image.network(
-                photoUrl,
-                width: 40,
-                height: 40,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Text(initial),
+      radius: size / 2,
+      backgroundColor: primaryColor.withValues(alpha: 0.10),
+      child: photoUrl == null
+          ? Text(
+              initial,
+              style: const TextStyle(
+                color: primaryColor,
+                fontWeight: FontWeight.bold,
               ),
             )
-          : Text(initial),
+          : ClipOval(
+              child: Image.network(
+                photoUrl,
+                width: size,
+                height: size,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => Text(
+                  initial,
+                  style: const TextStyle(
+                    color: primaryColor,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF7F7FA),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF35419B),
-        foregroundColor: Colors.white,
-        title: const Text(
-          'Chat',
-          style: TextStyle(fontWeight: FontWeight.w600),
-        ),
-        actions: [
-          Obx(
-            () => Padding(
-              padding: const EdgeInsets.only(right: 20),
-              child: Center(
-                child: Badge(
-                  isLabelVisible: controller.unreadCount.value > 0,
-                  label: Text('${controller.unreadCount.value}'),
-                  child: const Icon(Icons.chat_bubble_outline),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-      body: Obx(() {
-        if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
-        }
+    return Obx(() {
+      if (controller.isLoading.value && controller.conversations.isEmpty) {
+        return const Center(child: CircularProgressIndicator());
+      }
 
-        return RefreshIndicator(
+      return Scaffold(
+        backgroundColor: const Color(0xFFF5F6FA),
+        body: RefreshIndicator(
           onRefresh: controller.loadChat,
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              const Text(
-                'Conversations',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 12),
-
-              if (controller.conversations.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.all(12),
-                  child: Text('No conversations yet'),
-                ),
-
-              ...controller.conversations.map((item) {
-                final displayName =
-                    (item.other?.name?.trim().isNotEmpty == true)
-                        ? item.other!.name!.trim()
-                        : 'Chat';
-                final lastMsg = item.lastMessage?.trim() ?? '';
-                final subtitleText = lastMsg.isNotEmpty
-                    ? (item.lastMessageMine == true
-                        ? 'You: $lastMsg'
-                        : lastMsg)
-                    : 'Open conversation';
-                final unread = item.unreadCount ?? 0;
-
-                return Card(
-                  color: Colors.white,
-                  elevation: 0,
-                  child: ListTile(
-                    leading: _buildAvatar(item.other?.photo, displayName),
-                    title: Text(
-                      displayName,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+          child: controller.conversations.isEmpty
+              ? ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    const SizedBox(height: 120),
+                    _emptySection(
+                      icon: Icons.chat_bubble_outline,
+                      title: 'No conversations yet',
+                      subtitle:
+                          'Tap the message button to start a conversation.',
                     ),
-                    subtitle: Text(
-                      subtitleText,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
+                  ],
+                )
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 90),
+                  children: [
+                    Row(
                       children: [
-                        if (unread > 0) ...[
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
+                        const Expanded(
+                          child: Text(
+                            'Chats',
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
                             ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF35419B),
-                              borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        Text(
+                          '${controller.conversations.length}',
+                          style: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    ...controller.conversations.map((item) {
+                      final displayName =
+                          item.other?.name?.trim().isNotEmpty == true
+                          ? item.other!.name!.trim()
+                          : 'Chat';
+
+                      final lastMessage = item.lastMessage?.trim() ?? '';
+
+                      final unread = item.unreadCount ?? 0;
+
+                      final subtitle = lastMessage.isEmpty
+                          ? 'Start chatting'
+                          : item.lastMessageMine == true
+                          ? 'You: $lastMessage'
+                          : lastMessage;
+
+                      return Card(
+                        margin: const EdgeInsets.only(bottom: 9),
+                        color: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 13,
+                            vertical: 5,
+                          ),
+                          leading: buildAvatar(item.other?.photo, displayName),
+                          title: Text(
+                            displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
                             ),
+                          ),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 5),
                             child: Text(
-                              '$unread',
+                              subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
+                                color: Colors.grey,
+                                fontSize: 12,
                               ),
                             ),
                           ),
-                          const SizedBox(width: 8),
-                        ],
-                        const Icon(Icons.arrow_forward_ios, size: 16),
-                      ],
-                    ),
-                    onTap: () async {
-                      if (item.id == null) return;
-                      await Get.to(
-                        () => IndividualChatView(
-                          conversationId: item.id!,
-                          name: displayName,
+                          trailing: unread > 0
+                              ? CircleAvatar(
+                                  radius: 12,
+                                  backgroundColor: primaryColor,
+                                  child: Text(
+                                    '$unread',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.chevron_right,
+                                  color: Colors.grey,
+                                ),
+                          onTap: () async {
+                            if (item.id == null) return;
+
+                            await Get.to(
+                              () => IndividualChatView(
+                                conversationId: item.id!,
+                                name: displayName,
+                                photo: item.other?.photo,
+                              ),
+                            );
+
+                            await controller.loadChat();
+                          },
                         ),
                       );
-                      controller.loadChat();
-                    },
-                  ),
-                );
-              }),
+                    }),
+                  ],
+                ),
+        ),
 
-              const SizedBox(height: 24),
+        // Floating new message button
+        floatingActionButton: FloatingActionButton(
+          backgroundColor: primaryColor,
+          foregroundColor: Colors.white,
+          elevation: 4,
+          shape: const CircleBorder(),
+          onPressed: _showContactsBottomSheet,
+          child: const Icon(Icons.chat_bubble_rounded, size: 24),
+        ),
+      );
+    });
+  }
 
-              const Text(
-                'Available Contacts',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+  // Contacts bottom sheet
+  void _showContactsBottomSheet() {
+    controller.searchController.clear();
+
+    Get.bottomSheet(
+      Container(
+        height: Get.height * 0.75,
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        ),
+        child: Column(
+          children: [
+            const SizedBox(height: 12),
+
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey.shade300,
+                borderRadius: BorderRadius.circular(10),
               ),
+            ),
 
-              const SizedBox(height: 12),
+            const Padding(
+              padding: EdgeInsets.all(18),
+              child: Row(
+                children: [
+                  Text(
+                    'New Message',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+            ),
 
-              if (controller.contacts.isEmpty)
-                const Text('No contacts available'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: TextField(
+                controller: controller.searchController,
+                decoration: InputDecoration(
+                  hintText: 'Search contacts...',
+                  prefixIcon: const Icon(Icons.search),
+                  filled: true,
+                  fillColor: const Color(0xFFF5F6FA),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ),
 
-              ...controller.contacts.map((person) {
-                final displayName = (person.name?.trim().isNotEmpty == true)
-                    ? person.name!.trim()
-                    : 'Unknown';
+            const SizedBox(height: 12),
 
-                return Card(
-                  color: Colors.white,
-                  elevation: 0,
-                  child: ListTile(
-                    leading: _buildAvatar(person.photo, displayName),
-                    title: Text(
-                      displayName,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+            Expanded(
+              child: Obx(() {
+                final contacts = controller.filteredContacts;
+
+                if (contacts.isEmpty) {
+                  return const Center(
+                    child: Text(
+                      'No contacts found',
+                      style: TextStyle(color: Colors.grey),
                     ),
-                    subtitle: Text(
-                      (person.role?.trim().isNotEmpty == true)
-                          ? person.role!.trim()
-                          : 'Staff',
-                    ),
-                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                    onTap: () async {
-                      if (person.id == null) return;
-                      final id = await controller.openConversation(person.id!);
+                  );
+                }
 
-                      if (id != null) {
+                return ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: contacts.length,
+                  itemBuilder: (context, index) {
+                    final person = contacts[index];
+
+                    final displayName = person.name?.trim().isNotEmpty == true
+                        ? person.name!.trim()
+                        : 'Unknown';
+
+                    final role = person.role?.trim().isNotEmpty == true
+                        ? person.role!.trim()
+                        : 'Staff';
+
+                    return ListTile(
+                      contentPadding: const EdgeInsets.symmetric(vertical: 5),
+                      leading: buildAvatar(person.photo, displayName),
+                      title: Text(
+                        displayName,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                      subtitle: Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          role,
+                          style: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.chat_bubble_outline,
+                        color: primaryColor,
+                      ),
+                      onTap: () async {
+                        if (person.id == null) return;
+
+                        final id = await controller.openConversation(
+                          person.id!,
+                        );
+
+                        if (id == null) return;
+
+                        Get.back();
+
                         await Get.to(
                           () => IndividualChatView(
                             conversationId: id,
                             name: displayName,
+                            photo: person.photo,
                           ),
                         );
 
-                        controller.loadChat();
-                      }
-                    },
-                  ),
+                        await controller.loadChat();
+                      },
+                    );
+                  },
                 );
               }),
-            ],
+            ),
+          ],
+        ),
+      ),
+      isScrollControlled: true,
+      enableDrag: true,
+    );
+  }
+
+  Widget _emptySection({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 25),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, size: 32, color: Colors.grey.shade400),
+          const SizedBox(height: 10),
+          Text(
+            title,
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
           ),
-        );
-      }),
+          const SizedBox(height: 5),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.grey, fontSize: 12),
+          ),
+        ],
+      ),
     );
   }
 }

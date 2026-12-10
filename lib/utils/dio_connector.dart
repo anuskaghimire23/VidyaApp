@@ -30,8 +30,8 @@ class DioConnection {
                 options.headers["Authorization"] = "Bearer $token";
               }
 
-              print("API URL: ${options.uri}");
-              print("TOKEN AVAILABLE: ${token != null && token.isNotEmpty}");
+              // print("API URL: ${options.uri}");
+              // print("TOKEN AVAILABLE: ${token != null && token.isNotEmpty}");
 
               handler.next(options);
             },

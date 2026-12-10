@@ -1,9 +1,22 @@
 import 'package:get/get.dart';
-import 'package:vidya_app/bindings/controller_binding.dart';
+// Bindings
+import 'package:vidya_app/bindings/dashboard_binding.dart';
+import 'package:vidya_app/bindings/leave_request_binding.dart';
+import 'package:vidya_app/bindings/academics_binding.dart';
+import 'package:vidya_app/bindings/assignment_binding.dart';
+import 'package:vidya_app/bindings/attendance_binding.dart';
+import 'package:vidya_app/bindings/transportation_binding.dart';
+import 'package:vidya_app/bindings/message_binding.dart';
 import 'package:vidya_app/bindings/finance_binding.dart';
+
+// Controllers
 import 'package:vidya_app/controller/assignment_resource_controller.dart';
 import 'package:vidya_app/controller/event_controller.dart';
+
+// Routes
 import 'package:vidya_app/routes/app_routes.dart';
+
+// Views
 import 'package:vidya_app/view/academics/resource_detail_view.dart';
 import 'package:vidya_app/view/apply_leave_view.dart';
 import 'package:vidya_app/view/academics/assignment_view.dart';
@@ -21,60 +34,116 @@ import 'package:vidya_app/view/profile_view.dart';
 import 'package:vidya_app/view/academics/resources_view.dart';
 import 'package:vidya_app/view/academics/subject_view.dart';
 import 'package:vidya_app/view/splash_view.dart';
-import 'package:vidya_app/view/transporattaion_view.dart';
+import 'package:vidya_app/view/transportation_view.dart';
 
 class AppPages {
   static final pages = [
-    GetPage(name:AppRoutes.splash,page:()=> SplashView()),
-    GetPage(name: AppRoutes.message, page: () => MessageView()),
-    GetPage(name: AppRoutes.dashboard, page: () => DashboardView()),
-    GetPage(name: AppRoutes.profile, page: () => ProfileView()),
-    GetPage(name: AppRoutes.leaveRequest, page: () => LeaveRequestView()),
-    GetPage(name: AppRoutes.forgotpass, page: () => ForgotPasswordView()),
-    GetPage(name: AppRoutes.changepass, page: () => ChangePasswordView()),
+    // Splash
+    GetPage(name: AppRoutes.splash, page: () => SplashView()),
+
+    // Login
     GetPage(name: AppRoutes.login, page: () => LoginView()),
+
+    // Dashboard
+    GetPage(
+      name: AppRoutes.dashboard,
+      page: () => DashboardView(),
+      binding: DashboardBinding(),
+    ),
+
+    // Profile
+    GetPage(name: AppRoutes.profile, page: () => ProfileView()),
+
+    // Change Password
+    GetPage(name: AppRoutes.changepass, page: () => ChangePasswordView()),
+
+    // Forgot Password
+    GetPage(name: AppRoutes.forgotpass, page: () => ForgotPasswordView()),
+
+    // Message
+    GetPage(
+      name: AppRoutes.message,
+      page: () => MessageView(),
+      binding: MessageBinding(),
+    ),
+
+    // Leave Request
+    GetPage(
+      name: AppRoutes.leaveRequest,
+      page: () => LeaveRequestView(),
+      binding: LeaveRequestBinding(),
+    ),
+
+    // Apply Leave
     GetPage(name: AppRoutes.applyLeave, page: () => ApplyLeaveView()),
-    GetPage(name: AppRoutes.subjects, page: () => SubjectsView()),
-    GetPage(name: AppRoutes.assignments, page: () => AssignmentView()),
-    // GetPage(name: AppRoutes.resources, page: () => ResourceView()),
-    GetPage(name: AppRoutes.attendance, page: () => AttendanceView()),
-    // GetPage(name: AppRoutes.events, page: () => EventsView()),
+
+    // Subjects
+    GetPage(
+      name: AppRoutes.subjects,
+      page: () => SubjectsView(),
+      binding: AcademicsBinding(),
+    ),
+
+    // Assignments
+    GetPage(
+      name: AppRoutes.assignments,
+      page: () => AssignmentView(),
+      binding: AssignmentBinding(),
+    ),
+
+    // Attendance
+    GetPage(
+      name: AppRoutes.attendance,
+      page: () => AttendanceView(),
+      binding: AttendanceBinding(),
+    ),
+
+    // Finance
     GetPage(
       name: AppRoutes.finance,
       page: () => const FinanceView(),
       binding: FinanceBinding(),
     ),
-    GetPage(name: AppRoutes.transportation, page: () => TransportationView()),
+
+    // Transportation
+    GetPage(
+      name: AppRoutes.transportation,
+      page: () => TransportationView(),
+      binding: TransportationBinding(),
+    ),
+
+    // News
     GetPage(name: AppRoutes.news, page: () => NewsView()),
 
-
-    //  GetPage(name: AppRoutes.resourceDetails, page: () => ResourceDetailView()),
+    // Resources
     GetPage(
       name: AppRoutes.resources,
       page: () => const ResourceView(),
       binding: BindingsBuilder(() {
         if (!Get.isRegistered<AssignmentResourceController>()) {
-          Get.put(AssignmentResourceController());
+          Get.put<AssignmentResourceController>(AssignmentResourceController());
         }
       }),
     ),
 
+    // Resource Details
     GetPage(
       name: AppRoutes.resourceDetails,
       page: () => const ResourceDetailView(),
       binding: BindingsBuilder(() {
         if (!Get.isRegistered<AssignmentResourceController>()) {
-          Get.put(AssignmentResourceController());
+          Get.put<AssignmentResourceController>(AssignmentResourceController());
         }
       }),
     ),
 
+    // Events
     GetPage(
       name: AppRoutes.events,
       page: () => const EventsView(),
       binding: BindingsBuilder(() {
         if (!Get.isRegistered<EventController>()) {
-          Get.put(EventController());
+          Get.put<EventController>(EventController());
         }
       }),
     ),

@@ -1,34 +1,169 @@
+
+import 'package:dio/dio.dart';
+
+import 'package:vidya_app/model/chat_contact_model.dart';
+import 'package:vidya_app/model/chat_message_model.dart';
+import 'package:vidya_app/model/conversation_model.dart';
 import 'package:vidya_app/utils/dio_connector.dart';
-import 'package:vidya_app/model/message_model.dart';
 
 class MessageService {
+  final Dio dio;
 
-  // Get all school messages
-  static Future<MessageModel> getMessages() async {
-    final response = await DioConnection.dio.get('message');
+  MessageService({Dio? dio})
+      : dio = (dio != null && dio.options.baseUrl.isNotEmpty)
+            ? dio
+            : DioConnection.dio;
 
-    print("MESSAGE API RESPONSE: ${response.data}");
+  // 1. Get available contacts
+  Future<ChatContactModel> getChatContacts() async {
+    final response = await dio.get('chat/contacts');
 
-    return MessageModel.fromJson(
-      Map<String, dynamic>.from(response.data),
+    final body = response.data is Map
+        ? Map<String, dynamic>.from(response.data)
+        : <String, dynamic>{'data': response.data};
+
+    return ChatContactModel.fromJson(body);
+  }
+
+  // 2. Get existing conversations
+  Future<ChatConversationModel> getChatConversations() async {
+    final response = await dio.get('chat/conversations');
+
+    final body = response.data is Map
+        ? Map<String, dynamic>.from(response.data)
+        : <String, dynamic>{'data': response.data};
+
+    return ChatConversationModel.fromJson(body);
+  }
+
+  // 3. Open or create a conversation
+  Future<int> openConversation(int userId) async {
+    final response = await dio.post(
+      'chat/conversations',
+      data: {'user_id': userId},
+    );
+
+    final body = response.data;
+    int? conversationId;
+
+    if (body is Map) {
+      final data = body['data'];
+
+      if (data is Map) {
+        final conversation = data['conversation'];
+
+        conversationId = _toInt(
+          data['id'] ?? (conversation is Map ? conversation['id'] : null),
+        );
+      } else {
+        conversationId = _toInt(body['id']);
+      }
+    }
+
+    if (conversationId == null) {
+      throw Exception('Conversation ID not found in response');
+    }
+
+    return conversationId;
+  }
+
+  // 4. Get messages in a conversation
+  Future<ChatMessageModel> getChatMessages(
+    int conversationId, {
+    int? afterId,
+  }) async {
+    final response = await dio.get(
+      'chat/conversations/$conversationId/messages',
+      queryParameters: afterId == null ? null : {'after_id': afterId},
+    );
+
+    final body = response.data is Map
+        ? Map<String, dynamic>.from(response.data)
+        : <String, dynamic>{'data': response.data};
+
+    return ChatMessageModel.fromJson(body);
+  }
+
+  // 5. Send a message with optional attachments
+  Future<ChatMessage> sendChatMessage(
+    int conversationId,
+    String message, {
+    List<String>? filePaths,
+  }) async {
+    final formMap = <String, dynamic>{
+      'body': message,
+    };
+
+    if (filePaths != null && filePaths.isNotEmpty) {
+      final multipartFiles = <MultipartFile>[];
+
+      for (final path in filePaths) {
+        multipartFiles.add(await MultipartFile.fromFile(path));
+      }
+
+      formMap['files[]'] = multipartFiles;
+    }
+
+    final response = await dio.post(
+      'chat/conversations/$conversationId/messages',
+      data: FormData.fromMap(formMap),
+      options: Options(
+        contentType: Headers.multipartFormDataContentType,
+      ),
+    );
+
+    final body = response.data;
+    dynamic messageJson = body is Map ? (body['data'] ?? body) : body;
+
+    if (messageJson is Map && messageJson['message'] is Map) {
+      messageJson = messageJson['message'];
+    }
+
+    if (messageJson is! Map) {
+      throw Exception('Invalid message response');
+    }
+
+    return ChatMessage.fromJson(
+      Map<String, dynamic>.from(messageJson),
     );
   }
 
-  // Get one message by ID
-  static Future<Datum> getMessageById(int id) async {
-    final response = await DioConnection.dio.post('message/$id');
+  // 6. Get unread message count
+  Future<int> getUnreadCount() async {
+    final response = await dio.get('chat/unread-count');
+    final body = response.data;
 
-    print("MESSAGE DETAIL RESPONSE: ${response.data}");
+    if (body is Map) {
+      final data = body['data'];
 
-    dynamic result = response.data;
+      if (data is Map) {
+        return _toInt(
+              data['unread'] ??
+                  data['unread_count'] ??
+                  data['count'],
+            ) ??
+            0;
+      }
 
-    // Handle a response wrapped inside "data"
-    if (result is Map && result['data'] is Map) {
-      result = result['data'];
+      if (data != null) {
+        return _toInt(data) ?? 0;
+      }
+
+      return _toInt(
+            body['unread'] ??
+                body['unread_count'] ??
+                body['count'],
+          ) ??
+          0;
     }
 
-    return Datum.fromJson(
-      Map<String, dynamic>.from(result),
-    );
+    return _toInt(body) ?? 0;
+  }
+
+  int? _toInt(dynamic value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value.toString());
   }
 }
