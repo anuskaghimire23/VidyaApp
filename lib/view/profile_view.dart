@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:vidya_app/controller/auth_controller.dart';
@@ -13,7 +14,8 @@ class ProfileView extends StatefulWidget {
   @override
   State<ProfileView> createState() => _ProfileViewState();
 }
-
+ 
+ 
 class _ProfileViewState extends State<ProfileView> {
   late final AuthController authController;
   bool _initialFetchDone = false;
@@ -273,13 +275,13 @@ class _ProfileViewState extends State<ProfileView> {
                       ),
                       child: Row(
                         children: [
-                          const CircleAvatar(
+                          CircleAvatar(
                             radius: 17,
                             backgroundColor: Colors.white,
-                            child: Icon(
-                              Icons.notifications_active_outlined,
-                              color: Colors.red,
-                              size: 20,
+                            child: SvgPicture.asset(
+                              'assets/icons/emergency.svg',
+                              width: 24,
+                              height: 24,
                             ),
                           ),
 
@@ -348,7 +350,7 @@ class _ProfileViewState extends State<ProfileView> {
         fallback.trim() != 'null') {
       return fallback.trim();
     }
-    return "N/A";
+    return "N/A"; 
   }
 
   String _displayName(ProfileModel profile) {

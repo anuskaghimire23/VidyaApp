@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+
 import 'package:vidya_app/controller/transporatation_controller.dart';
-import 'package:vidya_app/model/transportation_model.dart';
+import 'package:vidya_app/model/bus_route_model.dart';
 
 class TransportationView extends StatelessWidget {
   const TransportationView({super.key});
@@ -23,13 +25,13 @@ class TransportationView extends StatelessWidget {
           children: [
             // Header
             Container(
-              height: 108,
+              height: 90,
               color: primaryBlue,
               child: Row(
                 children: [
                   IconButton(
                     onPressed: () => Get.back(),
-                    icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+                    icon: const Icon(Icons.arrow_back_ios, color: Colors.white,size: 20),
                   ),
                   const Expanded(
                     child: Center(
@@ -37,7 +39,7 @@ class TransportationView extends StatelessWidget {
                         'Transportation',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 20,
+                          fontSize: 17,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -51,12 +53,13 @@ class TransportationView extends StatelessWidget {
             // Dynamic Content
             Expanded(
               child: Obx(() {
-                if (controller.isLoading.value) {
+                if (controller.isLoading) {
                   return const Center(
                     child: CircularProgressIndicator(color: primaryBlue),
                   );
                 }
 
+                // API Error
                 if (controller.errorMessage.value.isNotEmpty) {
                   return Center(
                     child: Column(
@@ -68,9 +71,12 @@ class TransportationView extends StatelessWidget {
                           color: Colors.grey,
                         ),
                         const SizedBox(height: 12),
-                        Text(controller.errorMessage.value),
+                        Text(
+                          controller.errorMessage.value,
+                          textAlign: TextAlign.center,
+                        ),
                         const SizedBox(height: 15),
-                        ElevatedButton(
+                        TextButton(
                           onPressed: controller.refreshTransportation,
                           child: const Text('Retry'),
                         ),
@@ -79,11 +85,14 @@ class TransportationView extends StatelessWidget {
                   );
                 }
 
-                final data = controller.transportation.value;
-
-                if (data == null || !data.isAssigned) {
+                // Check assignment
+                if (!controller.isAssigned) {
                   return _buildNotAssigned(controller);
                 }
+
+                // Assigned UI
+                final driver = controller.driver;
+                final helper = controller.helper;
 
                 return RefreshIndicator(
                   color: primaryBlue,
@@ -94,7 +103,7 @@ class TransportationView extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Driver Card
+                        // DRIVER CARD
                         _buildCard(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,14 +116,14 @@ class TransportationView extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 18),
-                              _buildInfoRow('Name', data.driverName),
+                              _buildInfoRow('Name', driver?.name),
                             ],
                           ),
                         ),
 
                         const SizedBox(height: 16),
 
-                        // Helper Card
+                        // HELPER CARD
                         _buildCard(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -127,16 +136,16 @@ class TransportationView extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 18),
-                              _buildInfoRow('Name', data.helperName),
+                              _buildInfoRow('Name', helper?.name),
                               const SizedBox(height: 16),
-                              _buildInfoRow('Phone Number', data.helperPhone),
+                              _buildInfoRow('Phone Number', helper?.contact),
                             ],
                           ),
                         ),
 
                         const SizedBox(height: 16),
 
-                        // Route Details
+                        // ROUTE DETAILS
                         _buildCard(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -150,7 +159,7 @@ class TransportationView extends StatelessWidget {
                               ),
                               const SizedBox(height: 22),
 
-                              // Table Header
+                              // TABLE HEADER
                               const Row(
                                 children: [
                                   Expanded(
@@ -187,13 +196,13 @@ class TransportationView extends StatelessWidget {
 
                               const SizedBox(height: 16),
 
-                              if (data.busStops.isEmpty)
+                              if (controller.busRouteList.isEmpty)
                                 const Text(
                                   'No route stops available',
                                   style: TextStyle(color: Colors.grey),
                                 )
                               else
-                                ...data.busStops.map(
+                                ...controller.busRouteList.map(
                                   (stop) => Padding(
                                     padding: const EdgeInsets.only(bottom: 16),
                                     child: _buildRouteRow(stop),
@@ -205,15 +214,16 @@ class TransportationView extends StatelessWidget {
 
                         const SizedBox(height: 30),
 
-                        // Track Live Location
+                        // TRACK LIVE LOCATION
                         GestureDetector(
-                          onTap: () {
-                            Get.snackbar(
-                              'Live Location',
-                              'Live tracking API is not connected yet.',
-                              snackPosition: SnackPosition.BOTTOM,
-                            );
-                          },
+                          // onTap: () {
+                          //   Get.snackbar(
+                          //     'Live Location',
+                          //     'Live tracking API is not connected yet.',
+                          //     snackPosition:
+                          //         SnackPosition.BOTTOM,
+                          //   );
+                          // },
                           child: Container(
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(
@@ -227,8 +237,8 @@ class TransportationView extends StatelessWidget {
                             child: Row(
                               children: [
                                 Container(
-                                  height: 70,
-                                  width: 70,
+                                  height: 50,
+                                  width: 50,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     border: Border.all(
@@ -236,13 +246,18 @@ class TransportationView extends StatelessWidget {
                                       width: 2,
                                     ),
                                   ),
-                                  child: const Icon(
-                                    Icons.map,
-                                    color: primaryBlue,
-                                    size: 30,
+
+                                  child: SvgPicture.asset(
+                                    'assets/icons/location.svg',
+                                    height: 15,
+                                    width: 15,
+                                    colorFilter: const ColorFilter.mode(
+                                      primaryBlue,
+                                      BlendMode.srcIn,
+                                    ),
                                   ),
                                 ),
-                                const SizedBox(width: 18),
+                                SizedBox(width: 18),
                                 const Expanded(
                                   child: Column(
                                     crossAxisAlignment:
@@ -285,7 +300,7 @@ class TransportationView extends StatelessWidget {
     );
   }
 
-  // Not Assigned UI
+  // NO TRANSPORTATION ASSIGNED UI
   Widget _buildNotAssigned(TransportationController controller) {
     return RefreshIndicator(
       color: primaryBlue,
@@ -323,19 +338,12 @@ class TransportationView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 25),
-          // Center(
-          //   child: OutlinedButton.icon(
-          //     onPressed: controller.refreshTransportation,
-          //     icon: const Icon(Icons.refresh),
-          //     label: const Text('Refresh'),
-          //   ),
-          // ),
         ],
       ),
     );
   }
 
-  // Common Card
+  // COMMON CARD
   Widget _buildCard({required Widget child}) {
     return Container(
       width: double.infinity,
@@ -355,7 +363,7 @@ class TransportationView extends StatelessWidget {
     );
   }
 
-  // Information Row
+  // INFORMATION ROW
   Widget _buildInfoRow(String title, String? value) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -375,31 +383,50 @@ class TransportationView extends StatelessWidget {
     );
   }
 
-  // Route Row
-  Widget _buildRouteRow(BusStopModel stop) {
+  // ROUTE ROW
+  Widget _buildRouteRow(BusRouteModel stop) {
     return Row(
       children: [
         Expanded(
           child: Text(
-            stop.name ?? '-',
+            stop.busStop,
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           ),
         ),
         Expanded(
           child: Text(
-            stop.pickupTime ?? '-',
+            _formatTime(stop.pickupTime),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 14),
           ),
         ),
         Expanded(
           child: Text(
-            stop.dropTime ?? '-',
+            _formatTime(stop.dropTime),
             textAlign: TextAlign.end,
             style: const TextStyle(fontSize: 14),
           ),
         ),
       ],
     );
+  }
+
+  // FORMAT BACKEND TIME
+  String _formatTime(String time) {
+    try {
+      final parts = time.split(':');
+
+      final hour = int.parse(parts[0]);
+      final minute = int.parse(parts[1]);
+
+      final period = hour >= 12 ? 'PM' : 'AM';
+
+      final formattedHour = hour % 12 == 0 ? 12 : hour % 12;
+
+      return '${formattedHour.toString()}:'
+          '${minute.toString().padLeft(2, '0')} $period';
+    } catch (_) {
+      return time;
+    }
   }
 }

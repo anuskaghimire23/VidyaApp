@@ -9,7 +9,7 @@ import 'package:vidya_app/routes/app_routes.dart';
 import 'package:vidya_app/widgets/bottom_nav_bar_widgets.dart';
 import 'package:vidya_app/widgets/category_item_widgets.dart';
 import 'package:vidya_app/widgets/small_card_widgets.dart';
-
+ 
 class DashboardView extends GetView<DashboardController> {
   final authController = Get.find<AuthController>();
   DashboardView({super.key});
@@ -303,26 +303,26 @@ class DashboardView extends GetView<DashboardController> {
                                     children: [
                                       Image.asset(
                                         'assets/images/gems.png',
-                                        width: 30,
-                                        height: 30,
+                                        width: 40,
+                                        height: 40,
                                         fit: BoxFit.contain,
                                       ),
                                     ],
                                   ),
-                                  Gap(7),
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Image.asset(
-                                        'assets/images/academic.png',
-                                        width: 30,
-                                        height: 30,
-                                        fit: BoxFit.contain,
-                                      ),
-                                    ],
-                                  ),
+                                  // Gap(7),
+                                  // Column(
+                                  //   crossAxisAlignment:
+                                  //       CrossAxisAlignment.start,
+                                  //   mainAxisAlignment: MainAxisAlignment.center,
+                                  //   children: [
+                                  //     Image.asset(
+                                  //       'assets/images/academic.png',
+                                  //       width: 30,
+                                  //       height: 30,
+                                  //       fit: BoxFit.contain,
+                                  //     ),
+                                  //   ],
+                                  // ),
                                 ],
                               ),
 
@@ -543,23 +543,23 @@ class DashboardView extends GetView<DashboardController> {
                   const Gap(12),
 
                   // Appointments
-                  Row(
-                    children: [
-                      Expanded(
-                        child: SmallCard(
-                          title: "Appointments",
-                          subtitle: "Book a Meeting",
-                          icon: 'assets/icons/appointments.svg',
-                          color: const Color(0xFF35419B),
-                          onTap: () {
-                            Get.toNamed(AppRoutes.appointments);
-                          },
-                        ),
-                      ),
-                      const Gap(12),
-                      const Expanded(child: SizedBox()),
-                    ],
-                  ),
+                  // Row(
+                  //   children: [
+                  //     Expanded(
+                  //       child: SmallCard(
+                  //         title: "Appointments",
+                  //         subtitle: "Book a Meeting",
+                  //         icon: 'assets/icons/appointments.svg',
+                  //         color: const Color(0xFF35419B),
+                  //         onTap: () {
+                  //           Get.toNamed(AppRoutes.appointments);
+                  //         },
+                  //       ),
+                  //     ),
+                  //     const Gap(12),
+                  //     const Expanded(child: SizedBox()),
+                  //   ],
+                  // ),
 
                   const Gap(20),
                 ],

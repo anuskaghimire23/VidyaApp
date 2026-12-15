@@ -27,12 +27,25 @@ class _ResourceDetailViewState extends State<ResourceDetailView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xfff7f7f7),
-
       appBar: AppBar(
-        backgroundColor: const Color(0xff303f91),
+        toolbarHeight: 100,
+        backgroundColor: Color(0xFF35419B),
         foregroundColor: Colors.white,
+        title: Obx(
+          () => Text(
+            controller.selectedResource.value?.subjectName ??
+                'Resource Details',
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          ),
+        ),
         centerTitle: true,
-        title: const Text('Resource Details'),
+
+        leading: IconButton(
+          onPressed: () {
+            Get.offAllNamed('/dashboard');
+          },
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+        ),
       ),
 
       body: Obx(() {

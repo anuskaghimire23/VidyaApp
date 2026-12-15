@@ -18,6 +18,7 @@ class NewsView extends StatelessWidget {
       backgroundColor: const Color(0xFFF7F7F7),
 
       appBar: AppBar(
+        toolbarHeight: 100,
         backgroundColor: primaryColor,
         centerTitle: true,
         leading: IconButton(

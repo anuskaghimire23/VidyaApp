@@ -193,7 +193,7 @@ class _SubjectsViewState extends State<SubjectsView> {
                                         : teacherName,
                                     style: const TextStyle(
                                       fontSize: 12,
-                                      fontWeight: FontWeight.w600,
+                                      fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                 ),

@@ -88,6 +88,8 @@ Future<void> login() async {
         "Success",
         "Login Successful",
         snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.black,
+     colorText:Colors.white,
       );
 
       Get.offAllNamed(AppRoutes.dashboard);

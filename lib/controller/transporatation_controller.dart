@@ -1,18 +1,57 @@
-
-import 'package:dio/dio.dart';
 import 'package:get/get.dart';
-import 'package:vidya_app/model/transportation_model.dart';
+
+import 'package:vidya_app/model/bus_route_model.dart';
+import 'package:vidya_app/model/transport_staff_model.dart';
 import 'package:vidya_app/service/transportation_service.dart';
 
+
 class TransportationController extends GetxController {
-  final isLoading = false.obs;
-  final errorMessage = ''.obs;
 
-  final Rxn<TransportationModel> transportation =
-      Rxn<TransportationModel>();
+  final TransportationService service =
+      TransportationService();
 
-  bool get isAssigned =>
-      transportation.value?.isAssigned ?? false;
+  // LOADING
+  final RxBool _isLoading = false.obs;
+
+  bool get isLoading => _isLoading.value;
+
+  // ASSIGNMENT STATUS
+  final RxBool _isAssigned = false.obs;
+
+  bool get isAssigned => _isAssigned.value;
+
+  // ERROR
+  final RxString errorMessage = ''.obs;
+
+  // STAFF LIST
+  final RxList<TransportStaffModel> staffList =
+      <TransportStaffModel>[].obs;
+
+  // BUS ROUTE LIST
+  final RxList<BusRouteModel> busRouteList =
+      <BusRouteModel>[].obs;
+
+  // GET DRIVER
+  TransportStaffModel? get driver {
+    try {
+      return staffList.firstWhere(
+        (staff) => staff.role.toLowerCase() == 'driver',
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // GET HELPER
+  TransportStaffModel? get helper {
+    try {
+      return staffList.firstWhere(
+        (staff) => staff.role.toLowerCase() == 'helper',
+      );
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
   void onInit() {
@@ -20,58 +59,104 @@ class TransportationController extends GetxController {
     fetchTransportation();
   }
 
+  // CHECK BUS NOT ASSIGNED MESSAGE
+  bool isUnassignedResponse(dynamic response) {
+    if (response is Map) {
+      final message =
+          response['message']?.toString().trim().toLowerCase() ?? '';
+
+      return message == 'bus is not assigned';
+    }
+
+    return false;
+  }
+
+  // EXTRACT LIST FROM RESPONSE
+  List<dynamic> getResponseList(dynamic response) {
+
+    if (response is List) {
+      return response;
+    }
+
+    if (response is Map && response['data'] is List) {
+      return response['data'];
+    }
+
+    return [];
+  }
+
+  // FETCH TRANSPORTATION
   Future<void> fetchTransportation() async {
+
     try {
-      isLoading.value = true;
+      _isLoading.value = true;
       errorMessage.value = '';
 
-      final responses = await Future.wait([
-        TransportationService.getTransportStaff(),
-        TransportationService.getBusRoute(),
+      // CALL BOTH APIS
+      final results = await Future.wait([
+        service.getTransportStaff(),
+        service.getBusRoute(),
       ]);
 
-      final staffResponse = responses[0].data;
-      final routeResponse = responses[1].data;
+      final staffResponse = results[0];
+      final routeResponse = results[1];
 
-      // print('STAFF STATUS: ${responses[0].statusCode}');
-      // print('STAFF DATA: $staffResponse');
+      print('TRANSPORT STAFF: $staffResponse');
+      print('BUS ROUTE: $routeResponse');
 
-      // print('ROUTE STATUS: ${responses[1].statusCode}');
-      // print('ROUTE DATA: $routeResponse');
+      // CONDITION 1:
+      // STUDENT HAS NO BUS ASSIGNED
+      if (isUnassignedResponse(staffResponse) ||
+          isUnassignedResponse(routeResponse)) {
 
-      final model = TransportationModel.fromResponses(
-        staffResponse: staffResponse,
-        routeResponse: routeResponse,
-      );
+        staffList.clear();
+        busRouteList.clear();
 
-      transportation.value = model;
+        _isAssigned.value = false;
 
-      // print('STUDENT ASSIGNED: ${model.isAssigned}');
-      // print('DRIVER: ${model.driverName}');
-      // print('HELPER: ${model.helperName}');
-      // print('STOPS: ${model.busStops.length}');
+        return;
+      }
 
-      // print('========================================');
-    } on DioException catch (e) {
-      // print('========== TRANSPORTATION ERROR ==========');
-      // print('ERROR: ${e.message}');
-      // print('STATUS: ${e.response?.statusCode}');
-      // print('DATA: ${e.response?.data}');
-      // print('==========================================');
+      // PARSE STAFF
+      final staffData = getResponseList(staffResponse);
 
-      errorMessage.value =
-          'Unable to load transportation details. Please retry.';
-    } catch (e, stackTrace) {
-      // print('OTHER TRANSPORTATION ERROR: $e');
-      // print('STACK TRACE: $stackTrace');
+      staffList.value = staffData.map((e) {
+        return TransportStaffModel.fromJson(
+          Map<String, dynamic>.from(e),
+        );
+      }).toList();
 
-      errorMessage.value =
-          'Unable to load transportation details. Please retry.';
+      // PARSE BUS ROUTE
+      final routeData = getResponseList(routeResponse);
+
+      busRouteList.value = routeData.map((e) {
+        return BusRouteModel.fromJson(
+          Map<String, dynamic>.from(e),
+        );
+      }).toList();
+
+      // CONDITION 2:
+      // BOTH STAFF AND ROUTE MUST BE AVAILABLE
+      _isAssigned.value =
+          staffList.isNotEmpty && busRouteList.isNotEmpty;
+
+    } catch (e) {
+
+      staffList.clear();
+      busRouteList.clear();
+
+      _isAssigned.value = false;
+
+      errorMessage.value = 'Unable to load transportation';
+
+      print('TRANSPORTATION ERROR: $e');
+
     } finally {
-      isLoading.value = false;
+      _isLoading.value = false;
     }
   }
 
+  // REFRESH TRANSPORTATION
   Future<void> refreshTransportation() async {
     await fetchTransportation();
   }

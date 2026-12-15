@@ -48,12 +48,68 @@ class AssignmentView extends GetView<AssignmentController> {
             ),
 
             // Horizontal subject filters
+            // const SizedBox(height: 20),
+
+            // SizedBox(
+            //   height: 48,
+            //   child: Obx(() {
+            //     final subjects = controller.subjectNames;
+
+            //     return ListView.separated(
+            //       scrollDirection: Axis.horizontal,
+            //       padding: const EdgeInsets.symmetric(horizontal: 16),
+            //       itemCount: subjects.length,
+            //       separatorBuilder: (context, index) =>
+            //           const SizedBox(width: 10),
+            //       itemBuilder: (context, index) {
+            //         final subject = subjects[index];
+
+            //         final isSelected =
+            //             controller.selectedSubject.value == subject;
+
+            //         return GestureDetector(
+            //           onTap: () {
+            //             controller.selectSubject(subject);
+            //           },
+            //           child: Container(
+            //             padding: const EdgeInsets.symmetric(
+            //               horizontal: 18,
+            //               vertical: 12,
+            //             ),
+            //             decoration: BoxDecoration(
+            //               color: isSelected
+            //                   ? const Color(0xFF35419B)
+            //                   : Colors.white,
+            //               borderRadius: BorderRadius.circular(25),
+            //             ),
+            //             alignment: Alignment.center,
+            //             child: Text(
+            //               subject,
+            //               style: TextStyle(
+            //                 fontSize: 13,
+            //                 fontWeight: FontWeight.w600,
+            //                 color: isSelected
+            //                     ? Colors.white
+            //                     : Colors.blueGrey,
+            //               ),
+            //             ),
+            //           ),
+            //         );
+            //       },
+            //     );
+            //   }),
+            // ),
+
+            // const SizedBox(height: 12),
+
+            // Horizontal subject filters
             const SizedBox(height: 20),
 
             SizedBox(
               height: 48,
               child: Obx(() {
                 final subjects = controller.subjectNames;
+                final selected = controller.selectedSubject.value;
 
                 return ListView.separated(
                   scrollDirection: Axis.horizontal,
@@ -64,14 +120,14 @@ class AssignmentView extends GetView<AssignmentController> {
                   itemBuilder: (context, index) {
                     final subject = subjects[index];
 
-                    final isSelected =
-                        controller.selectedSubject.value == subject;
+                    final isSelected = selected == subject;
 
                     return GestureDetector(
                       onTap: () {
                         controller.selectSubject(subject);
                       },
-                      child: Container(
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 18,
                           vertical: 12,
@@ -81,6 +137,11 @@ class AssignmentView extends GetView<AssignmentController> {
                               ? const Color(0xFF35419B)
                               : Colors.white,
                           borderRadius: BorderRadius.circular(25),
+                          border: Border.all(
+                            color: isSelected
+                                ? const Color(0xFF35419B)
+                                : Colors.grey.shade300,
+                          ),
                         ),
                         alignment: Alignment.center,
                         child: Text(
@@ -101,6 +162,7 @@ class AssignmentView extends GetView<AssignmentController> {
             ),
 
             const SizedBox(height: 12),
+
 
             // Assignment list
             Expanded(

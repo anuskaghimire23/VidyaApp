@@ -130,44 +130,6 @@ class LoginView extends GetView<AuthController> {
                         Gap(15),
 
                         // w5 Password
-                        // Obx(() {
-                        //   return TextFormField(
-                        //     controller: controller.password,
-                        //     obscureText: controller.hidePassword.value,
-                        //     decoration: InputDecoration(
-                        //       hintText: "Password",
-                        //       hintStyle: TextStyle(
-                        //         fontSize: 12,
-                        //         color: Colors.grey,
-                        //       ),
-                        //       filled: true,
-                        //       fillColor: Colors.white,
-                        //       contentPadding: EdgeInsets.symmetric(
-                        //         horizontal: 20,
-                        //         vertical: 18,
-                        //       ),
-                        //       border: OutlineInputBorder(
-                        //         borderRadius: BorderRadius.circular(30),
-                        //         borderSide: BorderSide.none,
-                        //       ),
-                        //       suffixIcon: IconButton(
-                        //         onPressed: () {
-                        //           controller.togglePassword();
-                        //         },
-                        //         icon: Icon(
-                        //           controller.hidePassword.value
-                        //               ? Icons.visibility_off_outlined
-                        //               : Icons.visibility,
-                        //           size: 19,
-                        //           color: Colors.black,
-                        //         ),
-                        //       ),
-                        //     ),
-                        //     validator: (value) =>
-                        //         value!.isEmpty ? 'Password Required' : null,
-                        //   );
-                        // }),
-                        // w5 Password
                         Obx(() {
                           return TextFormField(
                             controller: controller.password,

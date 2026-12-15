@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vidya_app/controller/appointment_controller.dart';
@@ -10,8 +9,7 @@ class MyAppointmentsView extends GetView<AppointmentController> {
 
   @override
   Widget build(BuildContext context) {
-    if (controller.myAppointments.isEmpty &&
-        !controller.isLoading.value) {
+    if (controller.myAppointments.isEmpty && !controller.isLoading.value) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         controller.fetchMyAppointments();
       });
@@ -24,8 +22,7 @@ class MyAppointmentsView extends GetView<AppointmentController> {
         backgroundColor: Colors.white,
       ),
       body: Obx(() {
-        if (controller.isLoading.value &&
-            controller.myAppointments.isEmpty) {
+        if (controller.isLoading.value && controller.myAppointments.isEmpty) {
           return const Center(child: CircularProgressIndicator());
         }
 
@@ -34,11 +31,7 @@ class MyAppointmentsView extends GetView<AppointmentController> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(
-                  Icons.event_busy,
-                  size: 55,
-                  color: Colors.grey,
-                ),
+                const Icon(Icons.event_busy, size: 55, color: Colors.grey),
                 const SizedBox(height: 12),
                 const Text('No appointment requests found'),
                 TextButton(
@@ -56,8 +49,7 @@ class MyAppointmentsView extends GetView<AppointmentController> {
             padding: const EdgeInsets.all(16),
             itemCount: controller.myAppointments.length,
             itemBuilder: (context, index) {
-              final appointment =
-                  controller.myAppointments[index];
+              final appointment = controller.myAppointments[index];
 
               final status =
                   (appointment.statusLabel ?? appointment.status ?? 'Pending');
@@ -75,10 +67,7 @@ class MyAppointmentsView extends GetView<AppointmentController> {
                     children: [
                       Row(
                         children: [
-                          const Icon(
-                            Icons.person_outline,
-                            color: primaryColor,
-                          ),
+                          const Icon(Icons.person_outline, color: primaryColor),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -117,8 +106,7 @@ class MyAppointmentsView extends GetView<AppointmentController> {
                           onPressed: appointment.id == null
                               ? null
                               : () async {
-                                  await controller
-                                      .fetchAppointmentDetails(
+                                  await controller.fetchAppointmentDetails(
                                     appointment.id!,
                                   );
 
@@ -165,10 +153,7 @@ class MyAppointmentsView extends GetView<AppointmentController> {
         Icon(icon, size: 17, color: Colors.grey),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(
-            value,
-            style: const TextStyle(color: Colors.black87),
-          ),
+          child: Text(value, style: const TextStyle(color: Colors.black87)),
         ),
       ],
     );
@@ -180,14 +165,11 @@ class MyAppointmentsView extends GetView<AppointmentController> {
     final color = normalized.contains('approved')
         ? Colors.green
         : normalized.contains('declined')
-            ? Colors.red
-            : Colors.orange;
+        ? Colors.red
+        : Colors.orange;
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 5,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: color.withOpacity(0.12),
         borderRadius: BorderRadius.circular(20),

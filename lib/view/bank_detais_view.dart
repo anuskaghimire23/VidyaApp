@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:vidya_app/controller/finance_controller.dart';
 
@@ -40,23 +40,55 @@ class BankDetailsView extends GetView<FinanceController> {
         }
 
         if (controller.bankDetails.isEmpty) {
-          return const Center(
-            child: Text('No bank details available.'),
-          );
+          return const Center(child: Text('No bank details available.'));
         }
 
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const Text(
-              'Bank Details',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+            
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                // const Text(
+                //   'Bank Details',
+                //   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                // ),
+                Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    const Text(
+      'Bank Details',
+      style: TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.bold,
+      ),
+    ),
+    const SizedBox(height: 4),
+    Container(
+      height: 3,
+      width: 100,
+      decoration: BoxDecoration(
+        color: const Color(0xFF354394),
+        borderRadius: BorderRadius.circular(5),
+      ),
+    ),
+  ],
+),
+                GestureDetector(
+                  onTap: () {
+                    Get.back();
+                  },
+                  child: const Icon(
+                    Icons.keyboard_arrow_down,
+                    size: 28,
+                    color: Colors.black,
+                  ),
+                ),
+              ],
             ),
-            const Divider(),
-
+            // const Divider(),
+Gap(25),
             ...controller.bankDetails.asMap().entries.map((entry) {
               final index = entry.key;
               final bank = entry.value;
@@ -81,10 +113,7 @@ class BankDetailsView extends GetView<FinanceController> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-          ),
+          BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10),
         ],
       ),
       child: Column(
@@ -92,10 +121,7 @@ class BankDetailsView extends GetView<FinanceController> {
         children: [
           Text(
             '$index. ${bank['bank_name'] ?? ''}',
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
           ),
           const SizedBox(height: 8),
           _detailLine('A/C Name', bank['account_name']),
@@ -135,8 +161,7 @@ class BankDetailsView extends GetView<FinanceController> {
 
           ...controller.bankDetails.asMap().entries.map((entry) {
             final bank = entry.value;
-            final instructions =
-                bank['instructions']?.toString() ?? '';
+            final instructions = bank['instructions']?.toString() ?? '';
 
             if (instructions.isEmpty) {
               return const SizedBox.shrink();
@@ -144,10 +169,7 @@ class BankDetailsView extends GetView<FinanceController> {
 
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: Text(
-                instructions,
-                style: const TextStyle(fontSize: 12),
-              ),
+              child: Text(instructions, style: const TextStyle(fontSize: 12)),
             );
           }),
 

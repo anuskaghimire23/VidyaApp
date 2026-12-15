@@ -1,6 +1,5 @@
 import 'package:get/get.dart';
 import 'package:vidya_app/bindings/appointment_binding.dart';
-// Bindings
 import 'package:vidya_app/bindings/dashboard_binding.dart';
 import 'package:vidya_app/bindings/leave_request_binding.dart';
 import 'package:vidya_app/bindings/academics_binding.dart';
@@ -9,15 +8,10 @@ import 'package:vidya_app/bindings/attendance_binding.dart';
 import 'package:vidya_app/bindings/transportation_binding.dart';
 import 'package:vidya_app/bindings/message_binding.dart';
 import 'package:vidya_app/bindings/finance_binding.dart';
-
-// Controllers
+import 'package:vidya_app/controller/academics_controller.dart';
 import 'package:vidya_app/controller/assignment_resource_controller.dart';
 import 'package:vidya_app/controller/event_controller.dart';
-
-// Routes
 import 'package:vidya_app/routes/app_routes.dart';
-
-// Views
 import 'package:vidya_app/view/academics/resource_detail_view.dart';
 import 'package:vidya_app/view/apply_leave_view.dart';
 import 'package:vidya_app/view/academics/assignment_view.dart';
@@ -120,16 +114,31 @@ class AppPages {
     GetPage(name: AppRoutes.news, page: () => NewsView()),
 
     // Resources
+    // GetPage(
+    //   name: AppRoutes.resources,
+    //   page: () => const ResourceView(),
+    //   binding: BindingsBuilder(() {
+    //     if (!Get.isRegistered<AssignmentResourceController>()) {
+    //       Get.put<AssignmentResourceController>(AssignmentResourceController());
+    //     }
+    //   }),
+    // ),
+    // Resources
     GetPage(
       name: AppRoutes.resources,
       page: () => const ResourceView(),
       binding: BindingsBuilder(() {
+        // Register AcademicsController
+        if (!Get.isRegistered<AcademicsController>()) {
+          Get.put<AcademicsController>(AcademicsController());
+        }
+
+        // Register AssignmentResourceController
         if (!Get.isRegistered<AssignmentResourceController>()) {
           Get.put<AssignmentResourceController>(AssignmentResourceController());
         }
       }),
     ),
-
     // Resource Details
     GetPage(
       name: AppRoutes.resourceDetails,

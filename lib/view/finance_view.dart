@@ -15,11 +15,20 @@ class FinanceView extends GetView<FinanceController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F7F7),
-      appBar: AppBar(
-        backgroundColor: primary,
+      
+       appBar: AppBar(
+        toolbarHeight: 100,
+        backgroundColor: Color(0xFF35419B),
         foregroundColor: Colors.white,
+         title: const Text('Finance'),
         centerTitle: true,
-        title: const Text('Finance'),
+
+        leading: IconButton(
+          onPressed: () {
+            Get.offAllNamed('/dashboard');
+          },
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+        ),
       ),
       body: Column(
         children: [
@@ -66,39 +75,52 @@ class FinanceView extends GetView<FinanceController> {
               );
             }),
           ),
+          
 
           // Bank Details navigation
           InkWell(
-            onTap: () {
-              Get.to(() => const BankDetailsView());
-            },
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: 22,
-              ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(22),
-                ),
-              ),
-              child: Row(
-                children: [
-                  const Text(
-                    'Bank Details',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const Spacer(),
-                  const Icon(Icons.keyboard_arrow_up),
-                ],
+  onTap: () {
+    Get.to(() => const BankDetailsView());
+  },
+  child: Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(
+      horizontal: 20,
+      vertical: 22,
+    ),
+    decoration: const BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(22),
+      ),
+    ),
+    child: Row(
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Bank Details',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
               ),
             ),
-          ),
+            const SizedBox(height: 4),
+            Container(
+              height: 3,
+              width: 97,
+              color: const Color(0xFF35419B),
+            ),
+          ],
+        ),
+        const Spacer(),
+        const Icon(Icons.keyboard_arrow_up),
+      ],
+    ),
+  ),
+),
         ],
       ),
     );

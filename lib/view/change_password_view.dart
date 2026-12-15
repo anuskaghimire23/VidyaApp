@@ -13,6 +13,7 @@ class ChangePasswordView extends GetView<AuthController> {
     return Scaffold(
       backgroundColor: Color(0xFFF1F0F5),
       appBar: AppBar(
+        toolbarHeight: 100,
         backgroundColor: Color(0xFF35419B),
         foregroundColor: Colors.white,
         title: Text("Change Password"),
@@ -29,7 +30,7 @@ class ChangePasswordView extends GetView<AuthController> {
               children: [
                 // w1 Title
                 Text(
-                  "Update Your Password",
+                  "Update your password",
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,

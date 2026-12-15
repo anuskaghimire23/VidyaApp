@@ -1,46 +1,42 @@
-
 import 'package:dio/dio.dart';
 import 'package:vidya_app/utils/dio_connector.dart';
-import 'package:vidya_app/service/auth_service.dart';
 
 class TransportationService {
-  static Future<Response> getTransportStaff() async {
-    final token = await AuthService.getAuthToken();
 
-    return await DioConnection.dio.post(
-      'myTransportStaff',
-      options: Options(
-        headers: {
-          'Accept': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-
-        // Accept 404 because the API uses it
-        // when a student has no bus assignment.
-        validateStatus: (status) {
-          return status != null &&
-              ((status >= 200 && status < 300) || status == 404);
-        },
-      ),
-    );
+  // GET TRANSPORT STAFF
+  Future<dynamic> getTransportStaff() async {
+    return await _post('myTransportStaff');
   }
 
-  static Future<Response> getBusRoute() async {
-    final token = await AuthService.getAuthToken();
+  // GET BUS ROUTE
+  Future<dynamic> getBusRoute() async {
+    return await _post('myBusRoute');
+  }
 
-    return await DioConnection.dio.post(
-      'myBusRoute',
-      options: Options(
-        headers: {
-          'Accept': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
+  // COMMON POST METHOD
+  Future<dynamic> _post(String endpoint) async {
+    try {
+      final response =
+          await DioConnection.dio.post(endpoint);
 
-        validateStatus: (status) {
-          return status != null &&
-              ((status >= 200 && status < 300) || status == 404);
-        },
-      ),
-    );
+      return response.data;
+
+    } on DioException catch (e) {
+
+      final data = e.response?.data;
+
+      // CHECK EXACT BACKEND MESSAGE
+      if (data is Map) {
+        final message =
+            data['message']?.toString().trim().toLowerCase() ?? '';
+
+        if (message == 'bus is not assigned') {
+          return data;
+        }
+      }
+
+      // OTHER ERRORS GO TO CONTROLLER
+      rethrow;
+    }
   }
 }

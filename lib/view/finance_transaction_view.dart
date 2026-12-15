@@ -189,7 +189,8 @@ class FinanceTransactionDetailView extends StatelessWidget {
           ),
 
           // Bank Details navigation
-          InkWell(
+          Row(children: [
+            InkWell(
             onTap: () {
               Navigator.pop(context);
             },
@@ -214,6 +215,7 @@ class FinanceTransactionDetailView extends StatelessWidget {
               ),
             ),
           ),
+          ],)
         ],
       ),
     );

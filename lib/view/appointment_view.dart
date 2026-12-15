@@ -1,9 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
 import 'package:vidya_app/controller/appointment_controller.dart';
 import 'package:vidya_app/routes/app_routes.dart';
+import 'package:vidya_app/widgets/bottom_nav_bar_widgets.dart';
 
 class AppointmentView extends GetView<AppointmentController> {
   const AppointmentView({super.key});
@@ -31,15 +30,7 @@ class AppointmentView extends GetView<AppointmentController> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            _appointmentCard(
-              icon: Icons.calendar_month,
-              title: 'Book Appointment',
-              subtitle: 'Meet your teacher or school staff',
-              color: primaryColor,
-              onTap: () {
-                Get.toNamed(AppRoutes.appointmentStaff);
-              },
-            ),
+            
             const SizedBox(height: 15),
             _appointmentCard(
               icon: Icons.event_note,
@@ -53,8 +44,23 @@ class AppointmentView extends GetView<AppointmentController> {
           ],
         ),
       ),
+       // Add Leave Request Button
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: Color(0xFF35419B),
+        foregroundColor: Colors.white,
+        onPressed: () {
+          Get.toNamed(AppRoutes.appointmentStaff);
+        },
+        icon: Icon(Icons.add, size: 30),
+        label: Text("Book Appointment", style: TextStyle(fontSize: 12)),
+      ),
+
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+      bottomNavigationBar: BottomNavBar(currentIndex: 3),
     );
   }
+
+
 
   Widget _appointmentCard({
     required IconData icon,

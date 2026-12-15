@@ -13,6 +13,7 @@ const MessageView({super.key});
     return Scaffold(
       backgroundColor: const Color(0xFFF7F7FA),
       appBar: AppBar(
+        toolbarHeight: 100,
         backgroundColor: const Color(0xFF35419B),
         foregroundColor: Colors.white,
         title: const Text("Message "),

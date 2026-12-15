@@ -1,12 +1,11 @@
+
 import 'package:get/get.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 
 import 'package:vidya_app/model/appointment/staff_model.dart' as staff;
-
 import 'package:vidya_app/model/appointment/appointment_request_model.dart';
-
 import 'package:vidya_app/model/appointment/appointment_availability_model.dart';
-
 import 'package:vidya_app/model/appointment/my_appointments_model.dart'
     as appointment_list;
 
@@ -45,15 +44,50 @@ class AppointmentController extends GetxController {
         false;
   }
 
-  // Get available dates from API.
-  List<Day> get availableDays {
-    return availability.value?.data?.days ?? [];
+  // Show today and the next 9 days only.
+  // List<Day> get availableDays {
+  //   final today = DateUtils.dateOnly(DateTime.now());
+  //   final lastDate = today.add(const Duration(days: 9));
+
+  //   final days = availability.value?.data?.days ?? [];
+
+  //   return days.where((day) {
+  //     if (day.date == null) return false;
+
+  //     final date = DateUtils.dateOnly(day.date!);
+
+  //     return !date.isBefore(today) && !date.isAfter(lastDate);
+  //   }).toList();
+  // }// Show backend available dates from today to the next 9 days.
+List<Day> get availableDays {
+  final today = DateUtils.dateOnly(DateTime.now());
+  final lastDate = today.add(const Duration(days: 9));
+
+  final days = availability.value?.data?.days ?? [];
+
+  return days.where((day) {
+    if (day.date == null) return false;
+
+    final date = DateUtils.dateOnly(day.date!.toLocal());
+
+    return !date.isBefore(today) && !date.isAfter(lastDate);
+  }).toList();
+}
+
+  // Format date as yyyy-MM-dd.
+  String _formatDate(DateTime date) {
+    final localDate = date.toLocal();
+
+    return '${localDate.year}-'
+        '${localDate.month.toString().padLeft(2, '0')}-'
+        '${localDate.day.toString().padLeft(2, '0')}';
   }
 
-  // Get currently selected date.
+  // Get selected day from backend availability.
   Day? get selectedDay {
     for (final day in availableDays) {
-      if (day.date != null && _formatDate(day.date!) == selectedDate.value) {
+      if (day.date != null &&
+          _formatDate(day.date!) == selectedDate.value) {
         return day;
       }
     }
@@ -71,25 +105,16 @@ class AppointmentController extends GetxController {
         [];
   }
 
-  // Format date as yyyy-MM-dd.
-  String _formatDate(DateTime date) {
-    return '${date.year}-'
-        '${date.month.toString().padLeft(2, '0')}-'
-        '${date.day.toString().padLeft(2, '0')}';
-  }
-
-  // Check whether date is selectable.
+  // Check whether a date can be selected.
   bool isDaySelectable(Day day) {
     if (day.available != true || day.date == null) {
       return false;
     }
 
-    // Teachers do not require time slots.
     if (!needsSlot) {
       return true;
     }
 
-    // Other staff must have at least one available slot.
     return day.slots.any((slot) => slot.available == true);
   }
 
@@ -146,14 +171,16 @@ class AppointmentController extends GetxController {
       selectedSlot.value = '';
 
       if (model.data == null) {
-        Get.snackbar('Error', 'Availability information is unavailable.');
+        Get.snackbar(
+          'Error',
+          'Availability information is unavailable.',
+        );
       }
     } on DioException catch (e) {
       availability.value = null;
       _handleError('Unable to load availability', e);
     } catch (e) {
       availability.value = null;
-
       Get.snackbar('Error', 'Unable to load availability: $e');
     } finally {
       isAvailabilityLoading.value = false;
@@ -170,7 +197,9 @@ class AppointmentController extends GetxController {
   void selectSlot(String slot) {
     if (!needsSlot) return;
 
-    bool isAvailable = availableSlots.any((item) => item.start == slot);
+    final isAvailable = availableSlots.any(
+      (item) => item.start == slot,
+    );
 
     if (!isAvailable) return;
 
@@ -181,25 +210,21 @@ class AppointmentController extends GetxController {
   Future<void> bookAppointment() async {
     final currentStaff = selectedStaff.value;
 
-    // Validate staff.
     if (currentStaff?.id == null) {
       Get.snackbar('Required', 'Please select staff.');
       return;
     }
 
-    // Validate date.
     if (selectedDate.value.isEmpty) {
       Get.snackbar('Required', 'Please select an appointment date.');
       return;
     }
 
-    // Validate purpose.
     if (purposeController.value.trim().isEmpty) {
       Get.snackbar('Required', 'Please enter appointment purpose.');
       return;
     }
 
-    // Verify date availability.
     final day = selectedDay;
 
     if (day == null || !isDaySelectable(day)) {
@@ -209,8 +234,6 @@ class AppointmentController extends GetxController {
 
     String? slotStart;
 
-    // Only coordinators/principals requiring slots
-    // must select an available time.
     if (needsSlot) {
       if (selectedSlot.value.isEmpty) {
         Get.snackbar('Required', 'Please select a time slot.');
@@ -238,54 +261,76 @@ class AppointmentController extends GetxController {
     }
 
     try {
-      isBooking.value = true;
+      // isBooking.value = true;
 
-      print('========== APPOINTMENT BOOKING ==========');
-      print('Staff ID: ${currentStaff!.id}');
-      print('Staff Name: ${currentStaff.name}');
-      print('Staff Role: ${currentStaff.role}');
-      print('Needs Slot: $needsSlot');
-      print('Date: ${selectedDate.value}');
-      print('Slot Start: $slotStart');
-      print('Purpose: ${purposeController.value.trim()}');
+      // final response = await service.bookAppointment(
+      //   staffId: currentStaff!.id!,
+      //   date: selectedDate.value,
+      //   slotStart: slotStart,
+      //   purpose: purposeController.value.trim(),
+      // );
 
+      // AppointmentRequestModel.fromJson(
+      //   Map<String, dynamic>.from(response.data),
+      // );
+
+      // await fetchMyAppointments();
+
+      // Get.back();
+
+      // Get.snackbar(
+      //   'Success',
+      //   'Appointment request submitted successfully.',
+      //   backgroundColor: Colors.black,
+      //   colorText: Colors.white,
+      //   snackPosition: SnackPosition.BOTTOM,
+      //   duration: const Duration(seconds: 3),
+      //   margin: const EdgeInsets.all(12),
+      //   borderRadius: 10,
+      // );
       final response = await service.bookAppointment(
-        staffId: currentStaff.id!,
-        date: selectedDate.value,
-        slotStart: slotStart,
-        purpose: purposeController.value.trim(),
-      );
+  staffId: currentStaff!.id!,
+  date: selectedDate.value,
+  slotStart: slotStart,
+  purpose: purposeController.value.trim(),
+);
 
-      print('Booking Response: ${response.data}');
-      print('=========================================');
+final result = AppointmentRequestModel.fromJson(
+  Map<String, dynamic>.from(response.data),
+);
 
-      AppointmentRequestModel.fromJson(
-        Map<String, dynamic>.from(response.data),
-      );
+if (result.success == true) {
+  await fetchMyAppointments();
 
-      Get.snackbar('Success', 'Appointment request submitted successfully.');
+  Get.back();
 
-      await fetchMyAppointments();
-
-      Get.back();
+  Get.snackbar(
+    'Success',
+    'Appointment request submitted successfully!',
+    backgroundColor: Colors.green,
+    colorText: Colors.white,
+    snackPosition: SnackPosition.BOTTOM,
+    duration: const Duration(seconds: 3),
+    margin: const EdgeInsets.all(12),
+    borderRadius: 10,
+  );
+} else {
+  Get.snackbar(
+    'Failed',
+    'Unable to submit appointment request.',
+    snackPosition: SnackPosition.BOTTOM,
+  );
+}
     } on DioException catch (e) {
-      print('========== APPOINTMENT BOOKING ERROR ==========');
-      print('Status Code: ${e.response?.statusCode}');
-      print('Request Data: ${e.requestOptions.data}');
-      print('Backend Response: ${e.response?.data}');
-      print('===============================================');
-
       _handleError('Booking Failed', e);
     } catch (e) {
-      print('Appointment Error: $e');
-
       Get.snackbar('Booking Failed', e.toString());
     } finally {
       isBooking.value = false;
     }
   }
 
-  // Display actual backend error message.
+  // Display backend error message.
   void _handleError(String title, DioException e) {
     final responseData = e.response?.data;
 
@@ -297,17 +342,15 @@ class AppointmentController extends GetxController {
       final errors = responseData['errors'];
 
       if (errors is Map) {
-        final details = errors.entries
-            .map((entry) {
-              final value = entry.value;
+        final details = errors.entries.map((entry) {
+          final value = entry.value;
 
-              if (value is List) {
-                return '${entry.key}: ${value.join(', ')}';
-              }
+          if (value is List) {
+            return '${entry.key}: ${value.join(', ')}';
+          }
 
-              return '${entry.key}: $value';
-            })
-            .join('\n');
+          return '${entry.key}: $value';
+        }).join('\n');
 
         if (details.isNotEmpty) {
           errorMessage += '\n$details';

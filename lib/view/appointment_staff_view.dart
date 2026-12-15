@@ -1,7 +1,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
 import 'package:vidya_app/controller/appointment_controller.dart';
 
 class AppointmentStaffView extends GetView<AppointmentController> {
@@ -10,32 +9,17 @@ class AppointmentStaffView extends GetView<AppointmentController> {
   static const Color primaryColor = Color(0xFF35419B);
   static const Color backgroundColor = Color(0xFFF7F7FA);
 
-  String formatDate(String date) {
-    final parsedDate = DateTime.parse(date);
+  String formatDate(DateTime date) {
+    final localDate = date.toLocal();
 
-    const months = [
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
-    ];
-
-    return '${months[parsedDate.month - 1]} '
-        '${parsedDate.day}, ${parsedDate.year}';
+    return '${localDate.year}-'
+        '${localDate.month.toString().padLeft(2, '0')}-'
+        '${localDate.day.toString().padLeft(2, '0')}';
   }
 
   @override
   Widget build(BuildContext context) {
-    if (controller.staffList.isEmpty &&
-        !controller.isLoading.value) {
+    if (controller.staffList.isEmpty && !controller.isLoading.value) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         controller.fetchStaff();
       });
@@ -43,18 +27,19 @@ class AppointmentStaffView extends GetView<AppointmentController> {
 
     return Scaffold(
       backgroundColor: backgroundColor,
-
       appBar: AppBar(
-        title: const Text(
-          'Book Appointment',
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-          ),
+        toolbarHeight: 100,
+        backgroundColor: primaryColor,
+        foregroundColor: Colors.white,
+        title: const Text('Book Appointment'),
+        centerTitle: true,
+        leading: IconButton(
+          onPressed: () {
+            Get.offAllNamed('/dashboard');
+          },
+          icon: const Icon(Icons.arrow_back_ios),
         ),
-        backgroundColor: Colors.white,
-        elevation: 0,
       ),
-
       body: Obx(() {
         if (controller.isLoading.value &&
             controller.staffList.isEmpty) {
@@ -78,12 +63,12 @@ class AppointmentStaffView extends GetView<AppointmentController> {
           );
         }
 
+        final selectedStaff = controller.selectedStaff.value;
+
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-
-            // 1. SELECT STAFF
-
+            // SELECT STAFF
             const Text(
               'Select Staff',
               style: TextStyle(
@@ -91,58 +76,91 @@ class AppointmentStaffView extends GetView<AppointmentController> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             const SizedBox(height: 12),
 
-            ...controller.staffList.map((member) {
-              final selected =
-                  controller.selectedStaff.value?.id == member.id;
-
-              return Card(
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
                 color: Colors.white,
-                elevation: 1,
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor:
-                        primaryColor.withOpacity(0.1),
-                    child: const Icon(
-                      Icons.person,
-                      color: primaryColor,
-                    ),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: Colors.grey.shade300,
+                ),
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<int>(
+                  isExpanded: true,
+                  value: selectedStaff?.id,
+                  hint: const Text('Choose staff member'),
+                  icon: const Icon(
+                    Icons.keyboard_arrow_down,
+                    color: primaryColor,
                   ),
+                  items: controller.staffList
+                      .where((member) => member.id != null)
+                      .map((member) {
+                    return DropdownMenuItem<int>(
+                      value: member.id!,
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 17,
+                            backgroundColor:
+                                primaryColor.withOpacity(0.1),
+                            child: const Icon(
+                              Icons.person,
+                              color: primaryColor,
+                              size: 19,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              mainAxisAlignment:
+                                  MainAxisAlignment.center,
+                              crossAxisAlignment:
+                                  CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  member.name ?? 'Staff',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                                Text(
+                                  member.role ?? '',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (id) {
+                    if (id == null) return;
 
-                  title: Text(
-                    member.name ?? 'Staff',
-                  ),
+                    final member = controller.staffList.firstWhere(
+                      (staff) => staff.id == id,
+                    );
 
-                  subtitle: Text(
-                    member.role ?? '',
-                  ),
-
-                  trailing: Icon(
-                    selected
-                        ? Icons.check_circle
-                        : Icons.arrow_forward_ios,
-                    color: selected
-                        ? primaryColor
-                        : Colors.grey,
-                    size: 20,
-                  ),
-
-                  onTap: () {
                     controller.selectStaff(member);
                   },
                 ),
-              );
-            }),
+              ),
+            ),
 
-            // REMAINING FIELDS AFTER STAFF SELECTION
-
-            if (controller.selectedStaff.value != null) ...[
-
+            // AVAILABILITY SECTION
+            if (selectedStaff != null) ...[
               const SizedBox(height: 24),
-
-              // AVAILABILITY LOADING
 
               if (controller.isAvailabilityLoading.value)
                 const Padding(
@@ -154,9 +172,7 @@ class AppointmentStaffView extends GetView<AppointmentController> {
 
               if (!controller.isAvailabilityLoading.value &&
                   controller.availability.value != null) ...[
-
-                // 2. SELECT DATE
-
+                // APPOINTMENT DATE
                 const Text(
                   'Select Appointment Date',
                   style: TextStyle(
@@ -164,130 +180,167 @@ class AppointmentStaffView extends GetView<AppointmentController> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Available dates for the next 10 days',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Colors.grey,
+                  ),
+                ),
+                const SizedBox(height: 14),
 
-                const SizedBox(height: 12),
+                if (controller.availableDays.isEmpty)
+                  const Text(
+                    'No appointment dates available in the next 10 days.',
+                    style: TextStyle(
+                      color: Colors.grey,
+                    ),
+                  )
+                else
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics:
+                        const NeverScrollableScrollPhysics(),
+                    itemCount: controller.availableDays.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 3,
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 10,
+                      childAspectRatio: 1.35,
+                    ),
+                    itemBuilder: (context, index) {
+                      final day = controller.availableDays[index];
 
-                Builder(
-                  builder: (context) {
-                    final availableDays =
-                        controller.availableDays
-                            .where(controller.isDaySelectable)
-                            .toList();
+                      final date = day.date == null
+                          ? ''
+                          : formatDate(day.date!);
 
-                    return InkWell(
-                      onTap: availableDays.isEmpty
-                          ? null
-                          : () async {
-                              final currentDate =
-                                  controller.selectedDate.value;
+                      final isSelected =
+                          controller.selectedDate.value == date;
 
-                              final initialDate =
-                                  currentDate.isNotEmpty
-                                      ? DateTime.parse(currentDate)
-                                      : availableDays.first.date!;
+                      final isSelectable =
+                          controller.isDaySelectable(day);
 
-                              final pickedDate =
-                                  await showDatePicker(
-                                context: context,
-
-                                initialDate: initialDate,
-
-                                firstDate: availableDays.first.date!,
-
-                                lastDate: availableDays.last.date!,
-
-                                selectableDayPredicate: (date) {
-                                  return availableDays.any((day) {
-                                    return day.date != null &&
-                                        DateUtils.isSameDay(
-                                          day.date!,
-                                          date,
-                                        );
-                                  });
-                                },
-
-                                builder: (context, child) {
-                                  return Theme(
-                                    data: Theme.of(context).copyWith(
-                                      colorScheme:
-                                          const ColorScheme.light(
-                                        primary: primaryColor,
+                      return InkWell(
+                        onTap: isSelectable
+                            ? () => controller.selectDate(date)
+                            : null,
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? primaryColor
+                                : Colors.white,
+                            borderRadius:
+                                BorderRadius.circular(12),
+                            border: Border.all(
+                              color: isSelected
+                                  ? primaryColor
+                                  : Colors.grey.shade300,
+                              width: isSelected ? 2 : 1,
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisAlignment:
+                                MainAxisAlignment.center,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.center,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      day.day ?? '',
+                                      overflow:
+                                          TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
+                                        color: isSelected
+                                            ? Colors.white
+                                            : isSelectable
+                                                ? Colors.black
+                                                : Colors.grey,
                                       ),
                                     ),
-                                    child: child!,
-                                  );
-                                },
-                              );
-
-                              if (pickedDate != null) {
-                                final formattedDate =
-                                    '${pickedDate.year}-'
-                                    '${pickedDate.month.toString().padLeft(2, '0')}-'
-                                    '${pickedDate.day.toString().padLeft(2, '0')}';
-
-                                controller.selectDate(formattedDate);
-                              }
-                            },
-
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: Colors.grey.shade300,
-                          ),
-                        ),
-
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.calendar_month,
-                              color: primaryColor,
-                              size: 28,
-                            ),
-
-                            const SizedBox(width: 12),
-
-                            Expanded(
-                              child: Text(
-                                controller.selectedDate.value.isEmpty
-                                    ? availableDays.isEmpty
-                                        ? 'No available dates'
-                                        : 'Choose appointment date'
-                                    : formatDate(
-                                        controller.selectedDate.value,
-                                      ),
-
+                                  ),
+                                  if (isSelected) ...[
+                                    const SizedBox(width: 4),
+                                    const Icon(
+                                      Icons.check_circle,
+                                      size: 15,
+                                      color: Colors.white,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                day.date == null
+                                    ? ''
+                                    : '${day.date!.day}/${day.date!.month}',
                                 style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w500,
-                                  color: controller.selectedDate.value.isEmpty
-                                      ? Colors.grey
-                                      : Colors.black,
+                                  fontSize: 13,
+                                  color: isSelected
+                                      ? Colors.white
+                                      : isSelectable
+                                          ? Colors.black87
+                                          : Colors.grey,
                                 ),
                               ),
-                            ),
-
-                            const Icon(
-                              Icons.arrow_forward_ios,
-                              size: 16,
-                              color: Colors.grey,
-                            ),
-                          ],
+                              if (!isSelectable)
+                                const Text(
+                                  'Unavailable',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                ),
+                      );
+                    },
+                  ),
+
+                const SizedBox(height: 14),
+
+                // SELECTED DATE DISPLAY
+                if (controller.selectedDate.value.isNotEmpty)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: primaryColor.withOpacity(0.08),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.event_available,
+                          color: primaryColor,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Selected date: ${controller.selectedDate.value}',
+                            style: const TextStyle(
+                              color: primaryColor,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
 
                 const SizedBox(height: 24),
 
-                // 3. TIME SLOT
-                // ONLY FOR STAFF WITH needs_slot = true
-
+                // TIME SLOTS
                 if (controller.needsSlot) ...[
-
                   const Text(
                     'Preferred Time Slot',
                     style: TextStyle(
@@ -295,65 +348,50 @@ class AppointmentStaffView extends GetView<AppointmentController> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-
-                  const SizedBox(height: 8),
-
+                  const SizedBox(height: 6),
                   const Text(
                     'Choose your preferred meeting time.',
                     style: TextStyle(
-                      color: Colors.grey,
                       fontSize: 13,
+                      color: Colors.grey,
                     ),
                   ),
-
                   const SizedBox(height: 12),
 
                   if (controller.selectedDate.value.isEmpty)
                     const Text(
                       'Please select a date first.',
-                      style: TextStyle(
-                        color: Colors.grey,
-                      ),
+                      style: TextStyle(color: Colors.grey),
                     )
-
                   else if (controller.availableSlots.isEmpty)
                     const Text(
                       'No available time slots for this date.',
-                      style: TextStyle(
-                        color: Colors.grey,
-                      ),
+                      style: TextStyle(color: Colors.grey),
                     )
-
                   else
                     Wrap(
                       spacing: 10,
                       runSpacing: 10,
-
                       children: controller.availableSlots.map((slot) {
-                        final selected =
-                            controller.selectedSlot.value == slot.start;
+                        final isSelected =
+                            controller.selectedSlot.value ==
+                                slot.start;
 
                         return ChoiceChip(
-                          label: Text(
-                            slot.label ?? '',
-                          ),
-
-                          selected: selected,
-
+                          label: Text(slot.label ?? ''),
+                          selected: isSelected,
                           selectedColor: primaryColor,
-
                           backgroundColor: Colors.white,
-
                           labelStyle: TextStyle(
-                            color: selected
+                            color: isSelected
                                 ? Colors.white
                                 : Colors.black,
-
                             fontWeight: FontWeight.w500,
                           ),
-
                           onSelected: (_) {
-                            controller.selectSlot(slot.start ?? '');
+                            controller.selectSlot(
+                              slot.start ?? '',
+                            );
                           },
                         );
                       }).toList(),
@@ -362,9 +400,7 @@ class AppointmentStaffView extends GetView<AppointmentController> {
                   const SizedBox(height: 24),
                 ],
 
-                // TEACHER INFORMATION
-                // NO TIME PICKER FOR TEACHERS
-
+                // NO TIME SLOT REQUIRED
                 if (!controller.needsSlot) ...[
                   Container(
                     padding: const EdgeInsets.all(14),
@@ -372,17 +408,15 @@ class AppointmentStaffView extends GetView<AppointmentController> {
                       color: primaryColor.withOpacity(0.06),
                       borderRadius: BorderRadius.circular(10),
                     ),
-
                     child: const Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
                       children: [
                         Icon(
                           Icons.info_outline,
                           color: primaryColor,
                         ),
-
                         SizedBox(width: 10),
-
                         Expanded(
                           child: Text(
                             'No time selection is required. '
@@ -397,12 +431,10 @@ class AppointmentStaffView extends GetView<AppointmentController> {
                       ],
                     ),
                   ),
-
                   const SizedBox(height: 24),
                 ],
 
-                // 4. PURPOSE
-
+                // PURPOSE
                 const Text(
                   'Purpose of Appointment',
                   style: TextStyle(
@@ -410,69 +442,60 @@ class AppointmentStaffView extends GetView<AppointmentController> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-
                 const SizedBox(height: 12),
 
                 TextField(
                   onChanged: (value) {
                     controller.purposeController.value = value;
                   },
-
                   maxLines: 3,
-
                   maxLength: 1000,
-
                   decoration: InputDecoration(
                     hintText:
                         'Explain why you want to meet the staff...',
-
                     filled: true,
                     fillColor: Colors.white,
-
                     contentPadding: const EdgeInsets.all(16),
-
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(
-                        color: Colors.grey.shade300,
-                      ),
+                      borderSide:
+                          BorderSide(color: Colors.grey.shade300),
                     ),
-
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(
-                        color: Colors.grey.shade300,
-                      ),
+                      borderSide:
+                          BorderSide(color: Colors.grey.shade300),
                     ),
                   ),
                 ),
 
                 const SizedBox(height: 24),
 
-                // 5. SUBMIT
-
+                // SUBMIT BUTTON
                 SizedBox(
                   width: double.infinity,
                   height: 52,
-
                   child: FilledButton(
                     onPressed: controller.isBooking.value
                         ? null
                         : controller.bookAppointment,
-
                     style: FilledButton.styleFrom(
                       backgroundColor: primaryColor,
-
+                      disabledBackgroundColor:
+                          primaryColor.withOpacity(0.5),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-
                     child: controller.isBooking.value
-                        ? const CircularProgressIndicator(
-                            color: Colors.white,
+                        ? const SizedBox(
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
                           )
-
                         : const Text(
                             'Submit Appointment Request',
                             style: TextStyle(
@@ -484,20 +507,18 @@ class AppointmentStaffView extends GetView<AppointmentController> {
                   ),
                 ),
 
-                const SizedBox(height: 12),
-
-                // const Text(
-                //   'Note: Your appointment is not confirmed until '
-                //   'the staff approves your request.',
-
-                //   textAlign: TextAlign.center,
-
-                //   style: TextStyle(
-                //     color: Colors.grey,
-                //     fontSize: 12,
-                //   ),
-                // ),
+                const SizedBox(height: 20),
               ],
+
+              // AVAILABILITY ERROR
+              if (!controller.isAvailabilityLoading.value &&
+                  controller.availability.value == null)
+                const Text(
+                  'Unable to load availability. Please try again.',
+                  style: TextStyle(
+                    color: Colors.grey,
+                  ),
+                ),
             ],
           ],
         );
