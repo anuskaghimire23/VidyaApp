@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vidya_app/controller/assignment_controller.dart';
 import 'package:vidya_app/model/academics_model/assignmnet_model.dart';
-
+import 'package:vidya_app/routes/app_routes.dart';
 
 class AssignmentView extends GetView<AssignmentController> {
   const AssignmentView({super.key});
@@ -47,62 +47,7 @@ class AssignmentView extends GetView<AssignmentController> {
               ),
             ),
 
-            // Horizontal subject filters
-            // const SizedBox(height: 20),
-
-            // SizedBox(
-            //   height: 48,
-            //   child: Obx(() {
-            //     final subjects = controller.subjectNames;
-
-            //     return ListView.separated(
-            //       scrollDirection: Axis.horizontal,
-            //       padding: const EdgeInsets.symmetric(horizontal: 16),
-            //       itemCount: subjects.length,
-            //       separatorBuilder: (context, index) =>
-            //           const SizedBox(width: 10),
-            //       itemBuilder: (context, index) {
-            //         final subject = subjects[index];
-
-            //         final isSelected =
-            //             controller.selectedSubject.value == subject;
-
-            //         return GestureDetector(
-            //           onTap: () {
-            //             controller.selectSubject(subject);
-            //           },
-            //           child: Container(
-            //             padding: const EdgeInsets.symmetric(
-            //               horizontal: 18,
-            //               vertical: 12,
-            //             ),
-            //             decoration: BoxDecoration(
-            //               color: isSelected
-            //                   ? const Color(0xFF35419B)
-            //                   : Colors.white,
-            //               borderRadius: BorderRadius.circular(25),
-            //             ),
-            //             alignment: Alignment.center,
-            //             child: Text(
-            //               subject,
-            //               style: TextStyle(
-            //                 fontSize: 13,
-            //                 fontWeight: FontWeight.w600,
-            //                 color: isSelected
-            //                     ? Colors.white
-            //                     : Colors.blueGrey,
-            //               ),
-            //             ),
-            //           ),
-            //         );
-            //       },
-            //     );
-            //   }),
-            // ),
-
-            // const SizedBox(height: 12),
-
-            // Horizontal subject filters
+            // Horizontal Subject Filters
             const SizedBox(height: 20),
 
             SizedBox(
@@ -119,7 +64,6 @@ class AssignmentView extends GetView<AssignmentController> {
                       const SizedBox(width: 10),
                   itemBuilder: (context, index) {
                     final subject = subjects[index];
-
                     final isSelected = selected == subject;
 
                     return GestureDetector(
@@ -163,8 +107,7 @@ class AssignmentView extends GetView<AssignmentController> {
 
             const SizedBox(height: 12),
 
-
-            // Assignment list
+            // Assignment List
             Expanded(
               child: Obx(() {
                 if (controller.isLoading.value) {
@@ -203,7 +146,12 @@ class AssignmentView extends GetView<AssignmentController> {
                 return RefreshIndicator(
                   onRefresh: controller.fetchAssignments,
                   child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(18, 12, 18, 20),
+                    padding: const EdgeInsets.fromLTRB(
+                      18,
+                      12,
+                      18,
+                      20,
+                    ),
                     itemCount: list.length,
                     separatorBuilder: (context, index) =>
                         const SizedBox(height: 16),
@@ -226,7 +174,7 @@ class AssignmentView extends GetView<AssignmentController> {
   }
 }
 
-// Assignment card
+// Assignment Card
 class AssignmentCard extends StatelessWidget {
   final AssignmentModel assignment;
   final String status;
@@ -239,7 +187,8 @@ class AssignmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final subjectName = assignment.subject?.name ?? 'Unknown Subject';
+    final subjectName =
+        assignment.subject?.name ?? 'Unknown Subject';
 
     final teacherName =
         '${assignment.creator?.firstName ?? ''} '
@@ -253,133 +202,167 @@ class AssignmentCard extends StatelessWidget {
         ? const Color(0xFFFFE5E5)
         : const Color(0xFFFFF3CC);
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
         borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Subject and status
-          Row(
+
+        // Navigate to Assignment Detail Page
+        onTap: () {
+          Get.toNamed(
+            AppRoutes.assignmentViewDetail,
+            arguments: assignment,
+          );
+        },
+
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                height: 9,
-                width: 9,
-                decoration: BoxDecoration(
-                  color: subjectColor(subjectName),
-                  shape: BoxShape.circle,
+              // Subject and Status
+              Row(
+                children: [
+                  Container(
+                    height: 9,
+                    width: 9,
+                    decoration: BoxDecoration(
+                      color: subjectColor(subjectName),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+
+                  const SizedBox(width: 7),
+
+                  Expanded(
+                    child: Text(
+                      subjectName,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.blueGrey,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: statusBackground,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      status,
+                      style: TextStyle(
+                        color: statusColor,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 14),
+
+              // Assignment Title
+              Text(
+                assignment.title ?? 'Untitled Assignment',
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF20232B),
                 ),
               ),
-              const SizedBox(width: 7),
 
-              Expanded(
-                child: Text(
-                  subjectName,
-                  style: const TextStyle(
-                    fontSize: 12,
+              const SizedBox(height: 12),
+
+              const Divider(height: 1),
+
+              const SizedBox(height: 12),
+
+              // Due Date and Teacher
+              Row(
+                children: [
+                  const Icon(
+                    Icons.calendar_month,
+                    size: 17,
                     color: Colors.blueGrey,
-                    fontWeight: FontWeight.w600,
                   ),
-                ),
-              ),
 
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: statusBackground,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  status,
-                  style: TextStyle(
-                    color: statusColor,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
+                  const SizedBox(width: 5),
+
+                  Expanded(
+                    child: Text(
+                      'Due: ${formatDate(assignment.duedate)}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.blueGrey,
+                      ),
+                    ),
                   ),
-                ),
+
+                  const Icon(
+                    Icons.school_outlined,
+                    size: 17,
+                    color: Color(0xFF35419B),
+                  ),
+
+                  const SizedBox(width: 5),
+
+                  Flexible(
+                    child: Text(
+                      teacherName.isEmpty
+                          ? 'Not assigned'
+                          : teacherName,
+                      textAlign: TextAlign.right,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-
-          const SizedBox(height: 14),
-
-          // Assignment title
-          Text(
-            assignment.title ?? 'Untitled Assignment',
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF20232B),
-            ),
-          ),
-
-          const SizedBox(height: 12),
-          const Divider(height: 1),
-
-          const SizedBox(height: 12),
-
-          // Due date and teacher
-          Row(
-            children: [
-              const Icon(
-                Icons.calendar_month,
-                size: 17,
-                color: Colors.blueGrey,
-              ),
-              const SizedBox(width: 5),
-
-              Expanded(
-                child: Text(
-                  'Due: ${formatDate(assignment.duedate)}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.blueGrey,
-                  ),
-                ),
-              ),
-
-              const Icon(
-                Icons.school_outlined,
-                size: 17,
-                color: Color(0xFF35419B),
-              ),
-              const SizedBox(width: 5),
-
-              Flexible(
-                child: Text(
-                  teacherName.isEmpty ? 'Not assigned' : teacherName,
-                  textAlign: TextAlign.right,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
 
+  // Format Date
   String formatDate(DateTime? date) {
     if (date == null) return 'Not specified';
 
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
 
     return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }
 
+  // Subject Colors
   Color subjectColor(String subject) {
     final colors = [
       const Color(0xFF448AFF),

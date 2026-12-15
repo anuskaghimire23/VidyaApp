@@ -12,6 +12,7 @@ import 'package:vidya_app/controller/academics_controller.dart';
 import 'package:vidya_app/controller/assignment_resource_controller.dart';
 import 'package:vidya_app/controller/event_controller.dart';
 import 'package:vidya_app/routes/app_routes.dart';
+import 'package:vidya_app/view/academics/assignment_details_view.dart';
 import 'package:vidya_app/view/academics/resource_detail_view.dart';
 import 'package:vidya_app/view/apply_leave_view.dart';
 import 'package:vidya_app/view/academics/assignment_view.dart';
@@ -88,6 +89,10 @@ class AppPages {
       page: () => AssignmentView(),
       binding: AssignmentBinding(),
     ),
+    GetPage(
+  name: AppRoutes.assignmentViewDetail,
+  page: () => const AssignmentViewDetail(),
+),
 
     // Attendance
     GetPage(

@@ -28,7 +28,7 @@ class LoginView extends GetView<AuthController> {
                   borderRadius: BorderRadius.circular(150),
                 ),
               ),
-            ),
+            ),  
 
             Padding(
               padding: const EdgeInsets.all(20.0),
@@ -37,7 +37,7 @@ class LoginView extends GetView<AuthController> {
                   child: Form(
                     key: key,
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment. start,
                       children: [
                         // w1 Logo
                         Center(
@@ -72,33 +72,7 @@ class LoginView extends GetView<AuthController> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-
                         Gap(15),
-
-                        // School Dropdown
-                        // Center(
-                        //   child: Obx(() {
-                        //     return DropdownButton<String>(
-                        //       value: controller.selectedSchool.value,
-                        //       underline: SizedBox(),
-                        //       items: [
-                        //         DropdownMenuItem(
-                        //           value: "LFES School",
-                        //           child: Text("LFES School"),
-                        //         ),
-                        //         DropdownMenuItem(
-                        //           value: "Other School",
-                        //           child: Text("Other School"),
-                        //         ),
-                        //       ],
-                        //       onChanged: (value) {
-                        //         if (value != null) {
-                        //           controller.selectedSchool.value = value;
-                        //         }
-                        //       },
-                        //     );
-                        //   }),
-                        // ),
                         Center(child: Text("LFES School")),
 
                         Gap(25),

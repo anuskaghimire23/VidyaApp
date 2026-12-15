@@ -1,5 +1,5 @@
 class AppRoutes {
- static String splash ="/";
+  static String splash = "/";
 
   static String login = "/login";
   static String forgotpass = "/forgotpass";
@@ -14,6 +14,7 @@ class AppRoutes {
   //  Education category
   static String subjects = "/subject";
   static String assignments = "/assignments";
+  static const assignmentViewDetail = '/assignment-view-detail';
   static const resources = "/resources";
   static const resourceDetails = "/resource-details";
   static String attendance = "/attendance";
@@ -24,9 +25,8 @@ class AppRoutes {
   static String transportation = "/transportation";
   static String news = "/news";
 
-static const String appointments = '/appointments';
-static const String appointmentStaff = '/appointment-staff';
-static const String myAppointments = '/my-appointments';
-static const String appointmentDetails = '/appointment-details';
-
+  static const String appointments = '/appointments';
+  static const String appointmentStaff = '/appointment-staff';
+  static const String myAppointments = '/my-appointments';
+  static const String appointmentDetails = '/appointment-details';
 }

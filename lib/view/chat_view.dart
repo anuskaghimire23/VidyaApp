@@ -5,14 +5,14 @@ import 'package:vidya_app/view/individual_chat_view.dart';
 
 class ChatView extends GetView<MessageController> {
   const ChatView({super.key});
-static const Color primaryColor = Color(0xFF35419B);
-String? resolvePhotoUrl(String? photo) {
- if (photo == null) return null;
-final trimmed = photo.trim();
-if (trimmed.isEmpty || trimmed.toLowerCase() == 'null') {
+  static const Color primaryColor = Color(0xFF35419B);
+  String? resolvePhotoUrl(String? photo) {
+    if (photo == null) return null;
+    final trimmed = photo.trim();
+    if (trimmed.isEmpty || trimmed.toLowerCase() == 'null') {
       return null;
     }
-      if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
       return trimmed;
     }
 
@@ -288,52 +288,72 @@ if (trimmed.isEmpty || trimmed.toLowerCase() == 'null') {
                     final role = person.role?.trim().isNotEmpty == true
                         ? person.role!.trim()
                         : 'Staff';
+                    return Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () async {
+                          if (person.id == null) return;
 
-                    return ListTile(
-                      contentPadding: const EdgeInsets.symmetric(vertical: 5),
-                      leading: buildAvatar(person.photo, displayName),
-                      title: Text(
-                        displayName,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                        ),
-                      ),
-                      subtitle: Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(
-                          role,
-                          style: const TextStyle(
-                            color: Colors.grey,
-                            fontSize: 12,
+                          final id = await controller.openConversation(
+                            person.id!,
+                          );
+
+                          if (id == null) return;
+
+                          Get.back();
+
+                          await Get.to(
+                            () => IndividualChatView(
+                              conversationId: id,
+                              name: displayName,
+                              photo: person.photo,
+                            ),
+                          );
+
+                          await controller.loadChat();
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 10,
+                          ),
+                          child: Row(
+                            children: [
+                              buildAvatar(person.photo, displayName),
+                              const SizedBox(width: 12),
+
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      displayName,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      role,
+                                      style: const TextStyle(
+                                        color: Colors.grey,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              const Icon(
+                                Icons.chat_bubble_outline,
+                                color: primaryColor,
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                      trailing: const Icon(
-                        Icons.chat_bubble_outline,
-                        color: primaryColor,
-                      ),
-                      onTap: () async {
-                        if (person.id == null) return;
-
-                        final id = await controller.openConversation(
-                          person.id!,
-                        );
-
-                        if (id == null) return;
-
-                        Get.back();
-
-                        await Get.to(
-                          () => IndividualChatView(
-                            conversationId: id,
-                            name: displayName,
-                            photo: person.photo,
-                          ),
-                        );
-
-                        await controller.loadChat();
-                      },
                     );
                   },
                 );

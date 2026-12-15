@@ -8,24 +8,19 @@ import 'package:vidya_app/routes/app_routes.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
   // Initialize GetStorage before starting the app
   await GetStorage.init();
-
-  final savedToken = StorageController().getToken();
+ final savedToken = StorageController().getToken();
   final hasToken = savedToken != null && savedToken.trim().isNotEmpty;
-
   runApp(
     MyApp(
       initialRoute: hasToken ? AppRoutes.dashboard : AppRoutes.splash,
     ),
   );
 }
-
 class MyApp extends StatelessWidget {
   final String? initialRoute;
-
-  const MyApp({super.key, this.initialRoute});
+ const MyApp({super.key, this.initialRoute});
 
   @override
   Widget build(BuildContext context) {
