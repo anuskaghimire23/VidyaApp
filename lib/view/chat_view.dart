@@ -10,7 +10,7 @@ class ChatView extends GetView<MessageController> {
     if (photo == null) return null;
     final trimmed = photo.trim();
     if (trimmed.isEmpty || trimmed.toLowerCase() == 'null') {
-      return null;
+      return null; 
     }
     if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
       return trimmed;
@@ -31,7 +31,7 @@ class ChatView extends GetView<MessageController> {
     return CircleAvatar(
       radius: size / 2,
       backgroundColor: primaryColor.withValues(alpha: 0.10),
-      child: photoUrl == null
+      child: photoUrl == null 
           ? Text(
               initial,
               style: const TextStyle(

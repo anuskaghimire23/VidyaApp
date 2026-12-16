@@ -1,6 +1,9 @@
+
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:vidya_app/controller/auth_controller.dart';
@@ -9,10 +12,117 @@ import 'package:vidya_app/routes/app_routes.dart';
 import 'package:vidya_app/widgets/bottom_nav_bar_widgets.dart';
 import 'package:vidya_app/widgets/category_item_widgets.dart';
 import 'package:vidya_app/widgets/small_card_widgets.dart';
- 
+
 class DashboardView extends GetView<DashboardController> {
   final authController = Get.find<AuthController>();
+
   DashboardView({super.key});
+
+  final GetStorage storage = GetStorage();
+
+  // Get the same image key used in ProfileView.
+  String _getImageKey(profile) {
+    final identifiers = [
+      profile.reg,
+      profile.email,
+      profile.mobile,
+      profile.phone,
+    ];
+
+    final studentId = identifiers
+        .firstWhere(
+          (value) => value != null && value.toString().trim().isNotEmpty,
+          orElse: () => 'student',
+        )
+        .toString()
+        .trim();
+
+    final safeId = studentId.replaceAll(
+      RegExp(r'[^a-zA-Z0-9_-]'),
+      '_',
+    );
+
+    return 'profile_image_$safeId';
+  }
+
+  // Display the locally saved profile picture.
+  Widget _buildProfileImage() {
+    return Obx(() {
+      final profile = authController.profile.value;
+
+      if (profile == null) {
+        return const CircleAvatar(
+          radius: 20,
+          child: Icon(Icons.person),
+        );
+      }
+
+      final imageKey = _getImageKey(profile);
+      final imagePath = storage.read<String>(imageKey);
+
+      // First priority: locally saved profile image.
+      if (imagePath != null && File(imagePath).existsSync()) {
+        return CircleAvatar(
+          radius: 20,
+          backgroundColor: Colors.white,
+          child: ClipOval(
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: Image.file(
+                File(imagePath),
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return const Icon(
+                    Icons.person,
+                    size: 25,
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+      }
+
+      // Second priority: profile image from API.
+      final photo = profile.photo;
+
+      if (photo != null && photo.toString().trim().isNotEmpty) {
+        String photoUrl = photo.toString();
+
+        if (!photoUrl.startsWith('http')) {
+          photoUrl = 'https://stggems.vidyapp.com/$photoUrl';
+        }
+
+        return CircleAvatar(
+          radius: 20,
+          backgroundColor: Colors.white,
+          child: ClipOval(
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: Image.network(
+                photoUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return const Icon(
+                    Icons.person,
+                    size: 25,
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+      }
+
+      // Default image when no profile picture is available.
+      return const CircleAvatar(
+        radius: 20,
+        child: Icon(Icons.person),
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +141,8 @@ class DashboardView extends GetView<DashboardController> {
                   // w1 Header
                   Row(
                     children: [
-                      const CircleAvatar(radius: 20, child: Icon(Icons.person)),
+                      // Student Profile Picture
+                      _buildProfileImage(),
 
                       const Gap(10),
 
@@ -41,7 +152,7 @@ class DashboardView extends GetView<DashboardController> {
                           children: [
                             Obx(() {
                               final profile =
-                                  controller.authController.profile.value;
+                                  authController.profile.value;
 
                               return Text(
                                 "Hi, ${profile?.firstName?.isNotEmpty == true ? profile!.firstName : 'User'}!",
@@ -51,6 +162,7 @@ class DashboardView extends GetView<DashboardController> {
                                 ),
                               );
                             }),
+
                             const Text(
                               "Have a great day!",
                               style: TextStyle(
@@ -128,7 +240,10 @@ class DashboardView extends GetView<DashboardController> {
                             value: 'changePassword',
                             child: Row(
                               children: [
-                                Icon(Icons.key, color: Colors.orange),
+                                Icon(
+                                  Icons.key,
+                                  color: Colors.orange,
+                                ),
                                 Gap(10),
                                 Text("Change Password"),
                               ],
@@ -140,7 +255,10 @@ class DashboardView extends GetView<DashboardController> {
                             value: 'logout',
                             child: Row(
                               children: [
-                                Icon(Icons.logout, color: Colors.red),
+                                Icon(
+                                  Icons.logout,
+                                  color: Colors.red,
+                                ),
                                 Gap(10),
                                 Text("Logout"),
                               ],
@@ -185,8 +303,7 @@ class DashboardView extends GetView<DashboardController> {
 
                                       Obx(() {
                                         if (controller
-                                            .isDayCycleLoading
-                                            .value) {
+                                            .isDayCycleLoading.value) {
                                           return const SizedBox(
                                             height: 18,
                                             width: 18,
@@ -208,6 +325,7 @@ class DashboardView extends GetView<DashboardController> {
                                       }),
                                     ],
                                   ),
+
                                   const Icon(
                                     Icons.donut_large,
                                     color: Color(0xFF35419B),
@@ -243,8 +361,7 @@ class DashboardView extends GetView<DashboardController> {
 
                                       Obx(() {
                                         if (controller
-                                            .isDayCycleLoading
-                                            .value) {
+                                            .isDayCycleLoading.value) {
                                           return const SizedBox(
                                             height: 18,
                                             width: 18,
@@ -309,24 +426,10 @@ class DashboardView extends GetView<DashboardController> {
                                       ),
                                     ],
                                   ),
-                                  // Gap(7),
-                                  // Column(
-                                  //   crossAxisAlignment:
-                                  //       CrossAxisAlignment.start,
-                                  //   mainAxisAlignment: MainAxisAlignment.center,
-                                  //   children: [
-                                  //     Image.asset(
-                                  //       'assets/images/academic.png',
-                                  //       width: 30,
-                                  //       height: 30,
-                                  //       fit: BoxFit.contain,
-                                  //     ),
-                                  //   ],
-                                  // ),
                                 ],
                               ),
 
-                              Gap(15),
+                              const Gap(15),
 
                               const Text(
                                 "TODAY",
@@ -337,9 +440,8 @@ class DashboardView extends GetView<DashboardController> {
                               ),
 
                               Text(
-                                DateFormat(
-                                  'MMM d, yyyy',
-                                ).format(DateTime.now()),
+                                DateFormat('MMM d, yyyy')
+                                    .format(DateTime.now()),
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
@@ -365,7 +467,10 @@ class DashboardView extends GetView<DashboardController> {
                   // w3 Categories
                   const Text(
                     "Categories",
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
 
                   const Gap(12),
@@ -499,7 +604,6 @@ class DashboardView extends GetView<DashboardController> {
                           icon: 'assets/icons/finance.svg',
                           color: Colors.orange,
                           onTap: () {
-                            // Get.toNamed(AppRoutes.finance);
                             Get.toNamed('/finance');
                           },
                         ),
@@ -541,25 +645,6 @@ class DashboardView extends GetView<DashboardController> {
                   ),
 
                   const Gap(12),
-
-                  // Appointments
-                  // Row(
-                  //   children: [
-                  //     Expanded(
-                  //       child: SmallCard(
-                  //         title: "Appointments",
-                  //         subtitle: "Book a Meeting",
-                  //         icon: 'assets/icons/appointments.svg',
-                  //         color: const Color(0xFF35419B),
-                  //         onTap: () {
-                  //           Get.toNamed(AppRoutes.appointments);
-                  //         },
-                  //       ),
-                  //     ),
-                  //     const Gap(12),
-                  //     const Expanded(child: SizedBox()),
-                  //   ],
-                  // ),
 
                   const Gap(20),
                 ],

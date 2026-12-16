@@ -1,8 +1,15 @@
+
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+
 import 'package:vidya_app/controller/auth_controller.dart';
 import 'package:vidya_app/model/auth_model/profile_model.dart';
 import 'package:vidya_app/widgets/profile_detail_card_widgets.dart';
@@ -14,11 +21,250 @@ class ProfileView extends StatefulWidget {
   @override
   State<ProfileView> createState() => _ProfileViewState();
 }
- 
- 
+
 class _ProfileViewState extends State<ProfileView> {
   late final AuthController authController;
+
+  final ImagePicker _picker = ImagePicker();
+  final GetStorage _storage = GetStorage();
+
+  File? _selectedImage;
+
+  String? _loadedImageKey;
+
   bool _initialFetchDone = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    authController = Get.find<AuthController>();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadProfile();
+    });
+  }
+
+  // Load profile from API
+  Future<void> _loadProfile() async {
+    await authController.getProfile();
+
+    final profile = authController.profile.value;
+
+    if (profile != null) {
+      await _loadSavedImage(profile);
+    }
+
+    if (mounted && !_initialFetchDone) {
+      setState(() {
+        _initialFetchDone = true;
+      });
+    }
+  }
+
+  // Generate separate storage key for each student
+  String _getImageKey(ProfileModel profile) {
+    final identifiers = [
+      profile.reg,
+      profile.email,
+      profile.mobile,
+      profile.phone,
+    ];
+
+    final studentId = identifiers.firstWhere(
+      (value) => value != null && value.trim().isNotEmpty,
+      orElse: () => 'student',
+    )!;
+
+    final safeId = studentId.trim().replaceAll(
+      RegExp(r'[^a-zA-Z0-9_-]'),
+      '_',
+    );
+
+    return 'profile_image_$safeId';
+  }
+
+  // Load previously saved profile picture
+  Future<void> _loadSavedImage(ProfileModel profile) async {
+    final key = _getImageKey(profile);
+
+    if (_loadedImageKey == key) return;
+
+    _loadedImageKey = key;
+
+    final savedPath = _storage.read<String>(key);
+
+    if (savedPath != null && savedPath.isNotEmpty) {
+      final file = File(savedPath);
+
+      if (await file.exists()) {
+        if (!mounted) return;
+
+        setState(() {
+          _selectedImage = file;
+        });
+
+        return;
+      } else {
+        await _storage.remove(key);
+      }
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      _selectedImage = null;
+    });
+  }
+
+  // Pick image from gallery and save permanently
+  Future<void> _pickProfileImage() async {
+    try {
+      final XFile? image = await _picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 80,
+      );
+
+      if (image == null) return;
+
+      final key = _loadedImageKey;
+
+      if (key == null) {
+        Get.snackbar(
+          'Error',
+          'Please wait until your profile loads.',
+        );
+        return;
+      }
+
+      final directory = await getApplicationDocumentsDirectory();
+
+      final extension = image.path.split('.').last.toLowerCase();
+
+      final safeExtension = RegExp(r'^[a-z0-9]+$').hasMatch(extension)
+          ? extension
+          : 'jpg';
+
+      final savedFile = File(
+        '${directory.path}/${key}.$safeExtension',
+      );
+
+      final oldPath = _storage.read<String>(key);
+
+      await File(image.path).copy(savedFile.path);
+
+      await _storage.write(key, savedFile.path);
+
+      // Remove previous image if its path is different
+      if (oldPath != null && oldPath != savedFile.path) {
+        final oldFile = File(oldPath);
+
+        if (await oldFile.exists()) {
+          await oldFile.delete();
+        }
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        _selectedImage = savedFile;
+      });
+
+      Get.snackbar(
+        'Success',
+        'Profile picture saved successfully',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Unable to select or save image',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
+  }
+
+  // Remove profile picture
+  Future<void> _removeProfileImage() async {
+    final key = _loadedImageKey;
+
+    if (key == null) return;
+
+    try {
+      final savedPath = _storage.read<String>(key);
+
+      await _storage.remove(key);
+
+      if (savedPath != null) {
+        final file = File(savedPath);
+
+        if (await file.exists()) {
+          await file.delete();
+        }
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        _selectedImage = null;
+      });
+
+      Get.snackbar(
+        'Success',
+        'Profile picture removed',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Unable to remove profile picture',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
+  }
+
+  // Show gallery and remove options
+  void _showImageOptions() {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(20),
+        ),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Wrap(
+            children: [
+              ListTile(
+                leading: const Icon(
+                  Icons.photo_library,
+                  color: Color(0xFF35419B),
+                ),
+                title: const Text('Choose from Gallery'),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _pickProfileImage();
+                },
+              ),
+              if (_selectedImage != null)
+                ListTile(
+                  leading: const Icon(
+                    Icons.delete_outline,
+                    color: Colors.red,
+                  ),
+                  title: const Text('Remove Profile Picture'),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _removeProfileImage();
+                  },
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,12 +273,16 @@ class _ProfileViewState extends State<ProfileView> {
       body: SafeArea(
         child: Obx(() {
           final ProfileModel? profile = authController.profile.value;
+
           final bool isLoading =
-              authController.isProfileLoading.value || !_initialFetchDone;
+              authController.isProfileLoading.value ||
+              !_initialFetchDone;
 
           if (profile == null && isLoading) {
             return const Center(
-              child: CircularProgressIndicator(color: Color(0xFF35419B)),
+              child: CircularProgressIndicator(
+                color: Color(0xFF35419B),
+              ),
             );
           }
 
@@ -45,7 +295,10 @@ class _ProfileViewState extends State<ProfileView> {
                     alignment: Alignment.centerLeft,
                     child: IconButton(
                       onPressed: () => Get.back(),
-                      icon: const Icon(Icons.arrow_back_ios, size: 18),
+                      icon: const Icon(
+                        Icons.arrow_back_ios,
+                        size: 18,
+                      ),
                     ),
                   ),
                   const Spacer(),
@@ -57,7 +310,10 @@ class _ProfileViewState extends State<ProfileView> {
                   const Gap(12),
                   const Text(
                     "Unable to load profile",
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const Gap(12),
                   FilledButton(
@@ -113,31 +369,70 @@ class _ProfileViewState extends State<ProfileView> {
                           const Gap(10),
 
                           // Profile Image
-                          CircleAvatar(
-                            radius: 31,
-                            backgroundColor: Colors.white,
-                            child: CircleAvatar(
-                              radius: 28,
-                              backgroundColor: const Color(0xFFE8E8E8),
-                              child: photoUrl != null
-                                  ? ClipOval(
-                                      child: Image.network(
-                                        photoUrl,
-                                        width: 56,
-                                        height: 56,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (_, _, _) => const Icon(
-                                          Icons.person,
-                                          size: 35,
-                                          color: Colors.grey,
-                                        ),
-                                      ),
-                                    )
-                                  : const Icon(
-                                      Icons.person,
-                                      size: 35,
-                                      color: Colors.grey,
+                          GestureDetector(
+                            onTap: _showImageOptions,
+                            child: Stack(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(3),
+                                  decoration: const BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: CircleAvatar(
+                                    radius: 28,
+                                    backgroundColor:
+                                        const Color(0xFFE8E8E8),
+                                    child: ClipOval(
+                                      child: _selectedImage != null
+                                          ? Image.file(
+                                              _selectedImage!,
+                                              width: 56,
+                                              height: 56,
+                                              fit: BoxFit.cover,
+                                            )
+                                          : photoUrl != null
+                                              ? Image.network(
+                                                  photoUrl,
+                                                  width: 56,
+                                                  height: 56,
+                                                  fit: BoxFit.cover,
+                                                  errorBuilder:
+                                                      (_, _, _) {
+                                                    return const Icon(
+                                                      Icons.person,
+                                                      size: 35,
+                                                      color: Colors.grey,
+                                                    );
+                                                  },
+                                                )
+                                              : const Icon(
+                                                  Icons.person,
+                                                  size: 35,
+                                                  color: Colors.grey,
+                                                ),
                                     ),
+                                  ),
+                                ),
+
+                                // Camera Icon
+                                Positioned(
+                                  bottom: 0,
+                                  right: 0,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(5),
+                                    decoration: const BoxDecoration(
+                                      color: Colors.white,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.camera_alt,
+                                      size: 15,
+                                      color: Color(0xFF35419B),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
 
@@ -170,14 +465,19 @@ class _ProfileViewState extends State<ProfileView> {
                               InkWell(
                                 onTap: () {
                                   final reg = profile.reg?.trim();
+
                                   if (reg != null &&
                                       reg.isNotEmpty &&
                                       reg != 'null') {
-                                    Clipboard.setData(ClipboardData(text: reg));
+                                    Clipboard.setData(
+                                      ClipboardData(text: reg),
+                                    );
+
                                     Get.snackbar(
                                       "Copied",
                                       "Registration number copied",
-                                      snackPosition: SnackPosition.BOTTOM,
+                                      snackPosition:
+                                          SnackPosition.BOTTOM,
                                     );
                                   }
                                 },
@@ -288,7 +588,8 @@ class _ProfileViewState extends State<ProfileView> {
                           const Gap(12),
 
                           Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
                             children: [
                               const Text(
                                 "Emergency Number",
@@ -300,7 +601,9 @@ class _ProfileViewState extends State<ProfileView> {
                               ),
                               const Gap(3),
                               Text(
-                                _displayText(profile.parentacontact),
+                                _displayText(
+                                  profile.parentacontact,
+                                ),
                                 style: const TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
@@ -323,64 +626,79 @@ class _ProfileViewState extends State<ProfileView> {
     );
   }
 
-  @override
-  void initState() {
-    super.initState();
-    authController = Get.find<AuthController>();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadProfile();
-    });
-  }
-
-  Future<void> _loadProfile() async {
-    await authController.getProfile();
-    if (mounted && !_initialFetchDone) {
-      setState(() {
-        _initialFetchDone = true;
-      });
-    }
-  }
-
-  String _displayText(String? value, {String? fallback}) {
-    if (value != null && value.trim().isNotEmpty && value.trim() != 'null') {
+  // Display text with fallback
+  String _displayText(
+    String? value, {
+    String? fallback,
+  }) {
+    if (value != null &&
+        value.trim().isNotEmpty &&
+        value.trim() != 'null') {
       return value.trim();
     }
+
     if (fallback != null &&
         fallback.trim().isNotEmpty &&
         fallback.trim() != 'null') {
       return fallback.trim();
     }
-    return "N/A"; 
+
+    return "N/A";
   }
 
+  // Display student name
   String _displayName(ProfileModel profile) {
     final full = profile.fullname?.trim();
+
     if (full != null && full.isNotEmpty && full != 'null') {
       return full;
     }
-    final combined = [profile.firstName, profile.lastName]
-        .where((e) => e != null && e.trim().isNotEmpty && e.trim() != 'null')
+
+    final combined = [
+      profile.firstName,
+      profile.lastName,
+    ]
+        .where(
+          (e) =>
+              e != null &&
+              e.trim().isNotEmpty &&
+              e.trim() != 'null',
+        )
         .map((e) => e!.trim())
         .join(' ');
+
     return combined.isNotEmpty ? combined : "N/A";
   }
 
+  // Format date
   String _formatDate(DateTime? date) {
     if (date == null) return "N/A";
+
     final year = date.year.toString().padLeft(4, '0');
     final month = date.month.toString().padLeft(2, '0');
     final day = date.day.toString().padLeft(2, '0');
+
     return "$year-$month-$day";
   }
 
+  // Resolve API profile image URL
   String? _resolvePhotoUrl(String? photo) {
     if (photo == null) return null;
+
     final trimmed = photo.trim();
-    if (trimmed.isEmpty || trimmed.toLowerCase() == 'null') return null;
-    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+
+    if (trimmed.isEmpty || trimmed.toLowerCase() == 'null') {
+      return null;
+    }
+
+    if (trimmed.startsWith('http://') ||
+        trimmed.startsWith('https://')) {
       return trimmed;
     }
-    final path = trimmed.startsWith('/') ? trimmed.substring(1) : trimmed;
+
+    final path =
+        trimmed.startsWith('/') ? trimmed.substring(1) : trimmed;
+
     return "https://stggems.vidyapp.com/$path";
   }
 }
