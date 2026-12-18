@@ -29,4 +29,10 @@ class AppRoutes {
   static const String appointmentStaff = '/appointment-staff';
   static const String myAppointments = '/my-appointments';
   static const String appointmentDetails = '/appointment-details';
+
+  // Staff category
+  // Staff Dashboard
+  static const String staffProfile = "/staff-profile";
+  
+static const String staffDashboard = "/staff-dashboard";
 }

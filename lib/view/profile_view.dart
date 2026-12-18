@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'package:vidya_app/controller/auth_controller.dart';
 import 'package:vidya_app/model/auth_model/profile_model.dart';
+import 'package:vidya_app/model/staff_model/staff_profile_model.dart';
 import 'package:vidya_app/widgets/profile_detail_card_widgets.dart';
 import 'package:vidya_app/widgets/profile_detail_row_widgets.dart';
 
@@ -29,10 +30,13 @@ class _ProfileViewState extends State<ProfileView> {
   final GetStorage _storage = GetStorage();
 
   File? _selectedImage;
-
   String? _loadedImageKey;
-
   bool _initialFetchDone = false;
+
+  static const Color primaryColor = Color(0xFF35419B);
+
+  bool get isStudent =>
+      authController.currentUser['is_student'] == true;
 
   @override
   void initState() {
@@ -45,14 +49,38 @@ class _ProfileViewState extends State<ProfileView> {
     });
   }
 
-  // Load profile from API
+  // Load student or staff profile
   Future<void> _loadProfile() async {
     await authController.getProfile();
 
-    final profile = authController.profile.value;
+    if (isStudent) {
+      final profile = authController.profile.value;
 
-    if (profile != null) {
-      await _loadSavedImage(profile);
+      if (profile != null) {
+        await _loadSavedImage(
+          identifiers: [
+            profile.reg,
+            profile.email,
+            profile.mobile,
+            profile.phone,
+          ],
+          fallback: 'student',
+        );
+      }
+    } else {
+      final staff = authController.staffProfile.value?.profile;
+
+      if (staff != null) {
+        await _loadSavedImage(
+          identifiers: [
+            staff.userId?.toString(),
+            authController.currentUser['email']?.toString(),
+            staff.mobile,
+            staff.phone,
+          ],
+          fallback: 'staff',
+        );
+      }
     }
 
     if (mounted && !_initialFetchDone) {
@@ -62,21 +90,20 @@ class _ProfileViewState extends State<ProfileView> {
     }
   }
 
-  // Generate separate storage key for each student
-  String _getImageKey(ProfileModel profile) {
-    final identifiers = [
-      profile.reg,
-      profile.email,
-      profile.mobile,
-      profile.phone,
-    ];
-
-    final studentId = identifiers.firstWhere(
-      (value) => value != null && value.trim().isNotEmpty,
-      orElse: () => 'student',
+  // Generate separate image key for each user
+  String _getImageKey({
+    required List<String?> identifiers,
+    required String fallback,
+  }) {
+    final userId = identifiers.firstWhere(
+      (value) =>
+          value != null &&
+          value.trim().isNotEmpty &&
+          value.trim() != 'null',
+      orElse: () => fallback,
     )!;
 
-    final safeId = studentId.trim().replaceAll(
+    final safeId = userId.trim().replaceAll(
       RegExp(r'[^a-zA-Z0-9_-]'),
       '_',
     );
@@ -84,9 +111,15 @@ class _ProfileViewState extends State<ProfileView> {
     return 'profile_image_$safeId';
   }
 
-  // Load previously saved profile picture
-  Future<void> _loadSavedImage(ProfileModel profile) async {
-    final key = _getImageKey(profile);
+  // Load saved profile picture
+  Future<void> _loadSavedImage({
+    required List<String?> identifiers,
+    required String fallback,
+  }) async {
+    final key = _getImageKey(
+      identifiers: identifiers,
+      fallback: fallback,
+    );
 
     if (_loadedImageKey == key) return;
 
@@ -117,7 +150,7 @@ class _ProfileViewState extends State<ProfileView> {
     });
   }
 
-  // Pick image from gallery and save permanently
+  // Pick image from gallery
   Future<void> _pickProfileImage() async {
     try {
       final XFile? image = await _picker.pickImage(
@@ -141,9 +174,10 @@ class _ProfileViewState extends State<ProfileView> {
 
       final extension = image.path.split('.').last.toLowerCase();
 
-      final safeExtension = RegExp(r'^[a-z0-9]+$').hasMatch(extension)
-          ? extension
-          : 'jpg';
+      final safeExtension =
+          RegExp(r'^[a-z0-9]+$').hasMatch(extension)
+              ? extension
+              : 'jpg';
 
       final savedFile = File(
         '${directory.path}/${key}.$safeExtension',
@@ -155,7 +189,6 @@ class _ProfileViewState extends State<ProfileView> {
 
       await _storage.write(key, savedFile.path);
 
-      // Remove previous image if its path is different
       if (oldPath != null && oldPath != savedFile.path) {
         final oldFile = File(oldPath);
 
@@ -176,6 +209,8 @@ class _ProfileViewState extends State<ProfileView> {
         snackPosition: SnackPosition.BOTTOM,
       );
     } catch (e) {
+      debugPrint('Image selection error: $e');
+
       Get.snackbar(
         'Error',
         'Unable to select or save image',
@@ -223,7 +258,7 @@ class _ProfileViewState extends State<ProfileView> {
     }
   }
 
-  // Show gallery and remove options
+  // Image options
   void _showImageOptions() {
     showModalBottomSheet(
       context: context,
@@ -239,7 +274,7 @@ class _ProfileViewState extends State<ProfileView> {
               ListTile(
                 leading: const Icon(
                   Icons.photo_library,
-                  color: Color(0xFF35419B),
+                  color: primaryColor,
                 ),
                 title: const Text('Choose from Gallery'),
                 onTap: () {
@@ -266,73 +301,99 @@ class _ProfileViewState extends State<ProfileView> {
     );
   }
 
+  // Get current user name
+  String _getUserName() {
+    if (isStudent) {
+      final profile = authController.profile.value;
+
+      if (profile != null) {
+        return _displayName(profile);
+      }
+    }
+
+    final firstName =
+        authController.currentUser['first_name']?.toString() ?? '';
+
+    final lastName =
+        authController.currentUser['last_name']?.toString() ?? '';
+
+    final fullName = '$firstName $lastName'.trim();
+
+    return fullName.isNotEmpty ? fullName : 'N/A';
+  }
+
+  // Get email
+  String _getEmail() {
+    if (isStudent) {
+      return _displayText(
+        authController.profile.value?.email,
+      );
+    }
+
+    return _displayText(
+      authController.currentUser['email']?.toString(),
+    );
+  }
+
+  // Get registration number or staff ID
+  String _getUserIdentifier() {
+    if (isStudent) {
+      return _displayText(
+        authController.profile.value?.reg,
+      );
+    }
+
+    return _displayText(
+      authController.staffProfile.value?.profile?.id?.toString(),
+    );
+  }
+
+  // Get profile image URL
+  String? _getPhotoUrl() {
+    if (isStudent) {
+      return _resolvePhotoUrl(
+        authController.profile.value?.photo,
+      );
+    }
+
+    final photo = authController.currentUser['photo']?.toString() ??
+        authController.currentUser['profile_photo']?.toString();
+
+    return _resolvePhotoUrl(photo);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F7F7),
       body: SafeArea(
         child: Obx(() {
-          final ProfileModel? profile = authController.profile.value;
+          final studentProfile = authController.profile.value;
+          final staffModel = authController.staffProfile.value;
+          final staffProfile = staffModel?.profile;
 
-          final bool isLoading =
-              authController.isProfileLoading.value ||
-              !_initialFetchDone;
+          final isLoading = isStudent
+              ? authController.isProfileLoading.value
+              : authController.isStaffProfileLoading.value;
 
-          if (profile == null && isLoading) {
+          final hasProfile = isStudent
+              ? studentProfile != null
+              : staffModel?.success == true && staffProfile != null;
+
+          if (!hasProfile && (isLoading || !_initialFetchDone)) {
             return const Center(
               child: CircularProgressIndicator(
-                color: Color(0xFF35419B),
+                color: primaryColor,
               ),
             );
           }
 
-          if (profile == null) {
-            return Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: IconButton(
-                      onPressed: () => Get.back(),
-                      icon: const Icon(
-                        Icons.arrow_back_ios,
-                        size: 18,
-                      ),
-                    ),
-                  ),
-                  const Spacer(),
-                  const Icon(
-                    Icons.person_off_outlined,
-                    size: 48,
-                    color: Colors.grey,
-                  ),
-                  const Gap(12),
-                  const Text(
-                    "Unable to load profile",
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const Gap(12),
-                  FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF35419B),
-                    ),
-                    onPressed: _loadProfile,
-                    child: const Text("Retry"),
-                  ),
-                  const Spacer(),
-                ],
-              ),
-            );
+          if (!hasProfile) {
+            return _buildErrorView();
           }
-
-          final photoUrl = _resolvePhotoUrl(profile.photo);
 
           return RefreshIndicator(
-            color: const Color(0xFF35419B),
+            color: primaryColor,
             onRefresh: _loadProfile,
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -340,280 +401,13 @@ class _ProfileViewState extends State<ProfileView> {
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
-                    // Profile Header
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(15),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF35419B),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Column(
-                        children: [
-                          // Back Button
-                          Row(
-                            children: [
-                              InkWell(
-                                onTap: () {
-                                  Get.back();
-                                },
-                                child: const Icon(
-                                  Icons.arrow_back_ios,
-                                  color: Colors.white,
-                                  size: 18,
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          const Gap(10),
-
-                          // Profile Image
-                          GestureDetector(
-                            onTap: _showImageOptions,
-                            child: Stack(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(3),
-                                  decoration: const BoxDecoration(
-                                    color: Colors.white,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: CircleAvatar(
-                                    radius: 28,
-                                    backgroundColor:
-                                        const Color(0xFFE8E8E8),
-                                    child: ClipOval(
-                                      child: _selectedImage != null
-                                          ? Image.file(
-                                              _selectedImage!,
-                                              width: 56,
-                                              height: 56,
-                                              fit: BoxFit.cover,
-                                            )
-                                          : photoUrl != null
-                                              ? Image.network(
-                                                  photoUrl,
-                                                  width: 56,
-                                                  height: 56,
-                                                  fit: BoxFit.cover,
-                                                  errorBuilder:
-                                                      (_, _, _) {
-                                                    return const Icon(
-                                                      Icons.person,
-                                                      size: 35,
-                                                      color: Colors.grey,
-                                                    );
-                                                  },
-                                                )
-                                              : const Icon(
-                                                  Icons.person,
-                                                  size: 35,
-                                                  color: Colors.grey,
-                                                ),
-                                    ),
-                                  ),
-                                ),
-
-                                // Camera Icon
-                                Positioned(
-                                  bottom: 0,
-                                  right: 0,
-                                  child: Container(
-                                    padding: const EdgeInsets.all(5),
-                                    decoration: const BoxDecoration(
-                                      color: Colors.white,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: const Icon(
-                                      Icons.camera_alt,
-                                      size: 15,
-                                      color: Color(0xFF35419B),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          const Gap(10),
-
-                          // Student Name
-                          Text(
-                            _displayName(profile),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-
-                          const Gap(5),
-
-                          // Registration Number
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                "Registration No: ${_displayText(profile.reg)}",
-                                style: const TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 10,
-                                ),
-                              ),
-                              const Gap(5),
-                              InkWell(
-                                onTap: () {
-                                  final reg = profile.reg?.trim();
-
-                                  if (reg != null &&
-                                      reg.isNotEmpty &&
-                                      reg != 'null') {
-                                    Clipboard.setData(
-                                      ClipboardData(text: reg),
-                                    );
-
-                                    Get.snackbar(
-                                      "Copied",
-                                      "Registration number copied",
-                                      snackPosition:
-                                          SnackPosition.BOTTOM,
-                                    );
-                                  }
-                                },
-                                child: const Icon(
-                                  Icons.copy,
-                                  color: Colors.white,
-                                  size: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          const Gap(7),
-
-                          // Email
-                          Text(
-                            _displayText(profile.email),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                            ),
-                          ),
-
-                          const Gap(15),
-                        ],
-                      ),
-                    ),
-
+                    _buildProfileHeader(),
                     const Gap(12),
 
-                    // General Details
-                    ProfileDetailCard(
-                      title: "General",
-                      details: [
-                        ProfileDetailRow(
-                          title: "Date of Birth",
-                          value: _formatDate(profile.doben),
-                        ),
-                        ProfileDetailRow(
-                          title: "Class",
-                          value: _displayText(profile.grade?.name),
-                        ),
-                        ProfileDetailRow(
-                          title: "Section",
-                          value: _displayText(profile.grade?.section),
-                        ),
-                        ProfileDetailRow(
-                          title: "Roll No",
-                          value: _displayText(profile.rollno),
-                        ),
-                        ProfileDetailRow(
-                          title: "Phone Number",
-                          value: _displayText(
-                            profile.mobile,
-                            fallback: profile.phone,
-                          ),
-                        ),
-                        ProfileDetailRow(
-                          title: "Transportation",
-                          value: _displayText(profile.transport),
-                        ),
-                        ProfileDetailRow(
-                          title: "Bus No",
-                          value: _displayText(profile.busName),
-                        ),
-                      ],
-                    ),
-
-                    const Gap(10),
-
-                    // Parent Details
-                    ProfileDetailCard(
-                      title: "Parent Details",
-                      details: [
-                        ProfileDetailRow(
-                          title: "Name",
-                          value: _displayText(profile.parenta),
-                        ),
-                        ProfileDetailRow(
-                          title: "Phone Number",
-                          value: _displayText(profile.parentacontact),
-                        ),
-                      ],
-                    ),
-
-                    const Gap(25),
-
-                    // Emergency Number
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(15),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFEEEE),
-                        borderRadius: BorderRadius.circular(25),
-                      ),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 17,
-                            backgroundColor: Colors.white,
-                            child: SvgPicture.asset(
-                              'assets/icons/emergency.svg',
-                              width: 24,
-                              height: 24,
-                            ),
-                          ),
-
-                          const Gap(12),
-
-                          Column(
-                            crossAxisAlignment:
-                                CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                "Emergency Number",
-                                style: TextStyle(
-                                  color: Colors.red,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const Gap(3),
-                              Text(
-                                _displayText(
-                                  profile.parentacontact,
-                                ),
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
+                    if (isStudent)
+                      _buildStudentDetails(studentProfile!)
+                    else
+                      _buildStaffDetails(staffProfile!),
 
                     const Gap(30),
                   ],
@@ -626,7 +420,389 @@ class _ProfileViewState extends State<ProfileView> {
     );
   }
 
-  // Display text with fallback
+  // Error and retry view
+  Widget _buildErrorView() {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: IconButton(
+              onPressed: () => Get.back(),
+              icon: const Icon(
+                Icons.arrow_back_ios,
+                size: 18,
+              ),
+            ),
+          ),
+          const Spacer(),
+          const Icon(
+            Icons.person_off_outlined,
+            size: 48,
+            color: Colors.grey,
+          ),
+          const Gap(12),
+          const Text(
+            'Unable to load profile',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const Gap(12),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: primaryColor,
+            ),
+            onPressed: _loadProfile,
+            child: const Text('Retry'),
+          ),
+          const Spacer(),
+        ],
+      ),
+    );
+  }
+
+  // Common profile header
+  Widget _buildProfileHeader() {
+    final photoUrl = _getPhotoUrl();
+    final identifier = _getUserIdentifier();
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: primaryColor,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              InkWell(
+                onTap: () => Get.back(),
+                child: const Icon(
+                  Icons.arrow_back_ios,
+                  color: Colors.white,
+                  size: 18,
+                ),
+              ),
+            ],
+          ),
+          const Gap(10),
+
+          GestureDetector(
+            onTap: _showImageOptions,
+            child: Stack(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: CircleAvatar(
+                    radius: 28,
+                    backgroundColor: const Color(0xFFE8E8E8),
+                    child: ClipOval(
+                      child: _selectedImage != null
+                          ? Image.file(
+                              _selectedImage!,
+                              width: 56,
+                              height: 56,
+                              fit: BoxFit.cover,
+                            )
+                          : photoUrl != null
+                              ? Image.network(
+                                  photoUrl,
+                                  width: 56,
+                                  height: 56,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) {
+                                    return const Icon(
+                                      Icons.person,
+                                      size: 35,
+                                      color: Colors.grey,
+                                    );
+                                  },
+                                )
+                              : const Icon(
+                                  Icons.person,
+                                  size: 35,
+                                  color: Colors.grey,
+                                ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  bottom: 0,
+                  right: 0,
+                  child: Container(
+                    padding: const EdgeInsets.all(5),
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.camera_alt,
+                      size: 15,
+                      color: primaryColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const Gap(10),
+
+          Text(
+            _getUserName(),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const Gap(5),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                '${isStudent ? "Registration No" : "Staff ID"}: $identifier',
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 10,
+                ),
+              ),
+              const Gap(5),
+              InkWell(
+                onTap: () {
+                  if (identifier != 'N/A') {
+                    Clipboard.setData(
+                      ClipboardData(text: identifier),
+                    );
+
+                    Get.snackbar(
+                      'Copied',
+                      'ID copied',
+                      snackPosition: SnackPosition.BOTTOM,
+                    );
+                  }
+                },
+                child: const Icon(
+                  Icons.copy,
+                  color: Colors.white,
+                  size: 12,
+                ),
+              ),
+            ],
+          ),
+
+          const Gap(7),
+
+          Text(
+            _getEmail(),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+            ),
+          ),
+
+          const Gap(15),
+        ],
+      ),
+    );
+  }
+
+  // Student profile details
+  Widget _buildStudentDetails(ProfileModel profile) {
+    return Column(
+      children: [
+        ProfileDetailCard(
+          title: 'General',
+          details: [
+            ProfileDetailRow(
+              title: 'Date of Birth',
+              value: _formatDate(profile.doben),
+            ),
+            ProfileDetailRow(
+              title: 'Class',
+              value: _displayText(profile.grade?.name),
+            ),
+            ProfileDetailRow(
+              title: 'Section',
+              value: _displayText(profile.grade?.section),
+            ),
+            ProfileDetailRow(
+              title: 'Roll No',
+              value: _displayText(profile.rollno),
+            ),
+            ProfileDetailRow(
+              title: 'Phone Number',
+              value: _displayText(
+                profile.mobile,
+                fallback: profile.phone,
+              ),
+            ),
+            ProfileDetailRow(
+              title: 'Transportation',
+              value: _displayText(profile.transport),
+            ),
+            ProfileDetailRow(
+              title: 'Bus No',
+              value: _displayText(profile.busName),
+            ),
+          ],
+        ),
+        const Gap(10),
+        ProfileDetailCard(
+          title: 'Parent Details',
+          details: [
+            ProfileDetailRow(
+              title: 'Name',
+              value: _displayText(profile.parenta),
+            ),
+            ProfileDetailRow(
+              title: 'Phone Number',
+              value: _displayText(profile.parentacontact),
+            ),
+          ],
+        ),
+        const Gap(25),
+        _buildEmergencyNumber(
+          profile.parentacontact,
+        ),
+      ],
+    );
+  }
+
+  // Staff profile details
+  Widget _buildStaffDetails(StaffProfile profile) {
+    final phone = _displayText(
+      profile.mobile,
+      fallback: profile.phone,
+    );
+
+    return Column(
+      children: [
+        ProfileDetailCard(
+          title: 'General',
+          details: [
+            ProfileDetailRow(
+              title: 'Date of Birth',
+              value: _displayText(profile.dobEn),
+            ),
+            ProfileDetailRow(
+              title: 'Address',
+              value: _displayText(profile.address),
+            ),
+            ProfileDetailRow(
+              title: 'Phone Number',
+              value: phone,
+            ),
+            ProfileDetailRow(
+              title: 'Status',
+              value: profile.status == null
+                  ? 'N/A'
+                  : profile.status == 1
+                      ? 'Active'
+                      : 'Inactive',
+            ),
+          ],
+        ),
+        const Gap(10),
+        ProfileDetailCard(
+          title: 'Additional Details',
+          details: [
+            ProfileDetailRow(
+              title: 'Parent Name',
+              value: _displayText(profile.parentA),
+            ),
+            ProfileDetailRow(
+              title: 'Parent Contact',
+              value: _displayText(profile.parentAContact),
+            ),
+            ProfileDetailRow(
+              title: 'Other Parent',
+              value: _displayText(profile.parentB),
+            ),
+            ProfileDetailRow(
+              title: 'Other Parent Contact',
+              value: _displayText(profile.parentBContact),
+            ),
+            ProfileDetailRow(
+              title: 'Allergy',
+              value: _displayText(profile.allergy),
+            ),
+            ProfileDetailRow(
+              title: 'Disability',
+              value: _displayText(profile.disability),
+            ),
+            ProfileDetailRow(
+              title: 'Issue',
+              value: _displayText(profile.issue),
+            ),
+          ],
+        ),
+        const Gap(25),
+        _buildEmergencyNumber(
+          profile.parentAContact ?? profile.phone,
+        ),
+      ],
+    );
+  }
+
+  // Emergency contact
+  Widget _buildEmergencyNumber(String? number) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFEEEE),
+        borderRadius: BorderRadius.circular(25),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 17,
+            backgroundColor: Colors.white,
+            child: SvgPicture.asset(
+              'assets/icons/emergency.svg',
+              width: 24,
+              height: 24,
+            ),
+          ),
+          const Gap(12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Emergency Number',
+                style: TextStyle(
+                  color: Colors.red,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const Gap(3),
+              Text(
+                _displayText(number),
+                style: const TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   String _displayText(
     String? value, {
     String? fallback,
@@ -643,10 +819,9 @@ class _ProfileViewState extends State<ProfileView> {
       return fallback.trim();
     }
 
-    return "N/A";
+    return 'N/A';
   }
 
-  // Display student name
   String _displayName(ProfileModel profile) {
     final full = profile.fullname?.trim();
 
@@ -667,21 +842,19 @@ class _ProfileViewState extends State<ProfileView> {
         .map((e) => e!.trim())
         .join(' ');
 
-    return combined.isNotEmpty ? combined : "N/A";
+    return combined.isNotEmpty ? combined : 'N/A';
   }
 
-  // Format date
   String _formatDate(DateTime? date) {
-    if (date == null) return "N/A";
+    if (date == null) return 'N/A';
 
     final year = date.year.toString().padLeft(4, '0');
     final month = date.month.toString().padLeft(2, '0');
     final day = date.day.toString().padLeft(2, '0');
 
-    return "$year-$month-$day";
+    return '$year-$month-$day';
   }
 
-  // Resolve API profile image URL
   String? _resolvePhotoUrl(String? photo) {
     if (photo == null) return null;
 
@@ -699,6 +872,6 @@ class _ProfileViewState extends State<ProfileView> {
     final path =
         trimmed.startsWith('/') ? trimmed.substring(1) : trimmed;
 
-    return "https://stggems.vidyapp.com/$path";
+    return 'https://stggems.vidyapp.com/$path';
   }
 }

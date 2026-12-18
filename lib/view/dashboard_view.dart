@@ -1,4 +1,3 @@
-
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
@@ -19,7 +18,6 @@ class DashboardView extends GetView<DashboardController> {
   DashboardView({super.key});
 
   final GetStorage storage = GetStorage();
-
   // Get the same image key used in ProfileView.
   String _getImageKey(profile) {
     final identifiers = [
@@ -37,10 +35,7 @@ class DashboardView extends GetView<DashboardController> {
         .toString()
         .trim();
 
-    final safeId = studentId.replaceAll(
-      RegExp(r'[^a-zA-Z0-9_-]'),
-      '_',
-    );
+    final safeId = studentId.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
 
     return 'profile_image_$safeId';
   }
@@ -51,10 +46,7 @@ class DashboardView extends GetView<DashboardController> {
       final profile = authController.profile.value;
 
       if (profile == null) {
-        return const CircleAvatar(
-          radius: 20,
-          child: Icon(Icons.person),
-        );
+        return const CircleAvatar(radius: 20, child: Icon(Icons.person));
       }
 
       final imageKey = _getImageKey(profile);
@@ -73,10 +65,7 @@ class DashboardView extends GetView<DashboardController> {
                 File(imagePath),
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
-                  return const Icon(
-                    Icons.person,
-                    size: 25,
-                  );
+                  return const Icon(Icons.person, size: 25);
                 },
               ),
             ),
@@ -105,10 +94,7 @@ class DashboardView extends GetView<DashboardController> {
                 photoUrl,
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
-                  return const Icon(
-                    Icons.person,
-                    size: 25,
-                  );
+                  return const Icon(Icons.person, size: 25);
                 },
               ),
             ),
@@ -117,10 +103,7 @@ class DashboardView extends GetView<DashboardController> {
       }
 
       // Default image when no profile picture is available.
-      return const CircleAvatar(
-        radius: 20,
-        child: Icon(Icons.person),
-      );
+      return const CircleAvatar(radius: 20, child: Icon(Icons.person));
     });
   }
 
@@ -151,8 +134,7 @@ class DashboardView extends GetView<DashboardController> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Obx(() {
-                              final profile =
-                                  authController.profile.value;
+                              final profile = authController.profile.value;
 
                               return Text(
                                 "Hi, ${profile?.firstName?.isNotEmpty == true ? profile!.firstName : 'User'}!",
@@ -163,7 +145,7 @@ class DashboardView extends GetView<DashboardController> {
                               );
                             }),
 
-                            const Text(
+                             Text(
                               "Have a great day!",
                               style: TextStyle(
                                 fontSize: 11,
@@ -176,7 +158,7 @@ class DashboardView extends GetView<DashboardController> {
 
                       // Profile Menu
                       PopupMenuButton<String>(
-                        icon: const CircleAvatar(
+                        icon:  CircleAvatar(
                           backgroundColor: Colors.white,
                           child: Icon(
                             Icons.account_circle_outlined,
@@ -187,7 +169,7 @@ class DashboardView extends GetView<DashboardController> {
                         color: Colors.white,
                         elevation: 5,
                         position: PopupMenuPosition.under,
-                        offset: const Offset(-150, 5),
+                        offset:  Offset(-150, 5),
 
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
@@ -205,7 +187,7 @@ class DashboardView extends GetView<DashboardController> {
                               textCancel: "No",
                               textConfirm: "Yes",
                               confirmTextColor: Colors.white,
-                              buttonColor: const Color(0xFF35419B),
+                              buttonColor:  Color(0xFF35419B),
 
                               onCancel: () {
                                 Get.back();
@@ -240,10 +222,7 @@ class DashboardView extends GetView<DashboardController> {
                             value: 'changePassword',
                             child: Row(
                               children: [
-                                Icon(
-                                  Icons.key,
-                                  color: Colors.orange,
-                                ),
+                                Icon(Icons.key, color: Colors.orange),
                                 Gap(10),
                                 Text("Change Password"),
                               ],
@@ -255,10 +234,7 @@ class DashboardView extends GetView<DashboardController> {
                             value: 'logout',
                             child: Row(
                               children: [
-                                Icon(
-                                  Icons.logout,
-                                  color: Colors.red,
-                                ),
+                                Icon(Icons.logout, color: Colors.red),
                                 Gap(10),
                                 Text("Logout"),
                               ],
@@ -303,7 +279,8 @@ class DashboardView extends GetView<DashboardController> {
 
                                       Obx(() {
                                         if (controller
-                                            .isDayCycleLoading.value) {
+                                            .isDayCycleLoading
+                                            .value) {
                                           return const SizedBox(
                                             height: 18,
                                             width: 18,
@@ -361,7 +338,8 @@ class DashboardView extends GetView<DashboardController> {
 
                                       Obx(() {
                                         if (controller
-                                            .isDayCycleLoading.value) {
+                                            .isDayCycleLoading
+                                            .value) {
                                           return const SizedBox(
                                             height: 18,
                                             width: 18,
@@ -440,8 +418,9 @@ class DashboardView extends GetView<DashboardController> {
                               ),
 
                               Text(
-                                DateFormat('MMM d, yyyy')
-                                    .format(DateTime.now()),
+                                DateFormat(
+                                  'MMM d, yyyy',
+                                ).format(DateTime.now()),
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
@@ -467,10 +446,7 @@ class DashboardView extends GetView<DashboardController> {
                   // w3 Categories
                   const Text(
                     "Categories",
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
 
                   const Gap(12),

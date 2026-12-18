@@ -5,6 +5,7 @@ import 'package:vidya_app/bindings/leave_request_binding.dart';
 import 'package:vidya_app/bindings/academics_binding.dart';
 import 'package:vidya_app/bindings/assignment_binding.dart';
 import 'package:vidya_app/bindings/attendance_binding.dart';
+import 'package:vidya_app/bindings/staff_binding.dart';
 import 'package:vidya_app/bindings/transportation_binding.dart';
 import 'package:vidya_app/bindings/message_binding.dart';
 import 'package:vidya_app/bindings/finance_binding.dart';
@@ -33,6 +34,8 @@ import 'package:vidya_app/view/profile_view.dart';
 import 'package:vidya_app/view/academics/resources_view.dart';
 import 'package:vidya_app/view/academics/subject_view.dart';
 import 'package:vidya_app/view/splash_view.dart';
+import 'package:vidya_app/view/staff/staff_dashboard_view.dart';
+import 'package:vidya_app/view/staff/staff_profile_view.dart';
 import 'package:vidya_app/view/transportation_view.dart';
 
 class AppPages {
@@ -168,28 +171,40 @@ class AppPages {
 
     GetPage(
       name: AppRoutes.appointments,
-      page: () => const AppointmentView(),
+      page: () =>  AppointmentView(),
       binding: AppointmentBinding(),
     ),
     // Appointment Home
     GetPage(
       name: AppRoutes.appointments,
-      page: () => const AppointmentView(),
+      page: () =>  AppointmentView(),
       binding: AppointmentBinding(),
     ),
 
     // Staff List and Booking
     GetPage(
       name: AppRoutes.appointmentStaff,
-      page: () => const AppointmentStaffView(),
+      page: () =>  AppointmentStaffView(),
       binding: AppointmentBinding(),
     ),
 
     // My Appointment Requests
     GetPage(
       name: AppRoutes.myAppointments,
-      page: () => const MyAppointmentsView(),
+      page: () =>  MyAppointmentsView(),
       binding: AppointmentBinding(),
     ),
+
+    // Staff
+GetPage(
+  name: AppRoutes.staffDashboard,
+  page: () =>  StaffDashboardView(),
+  binding: StaffDashboardBinding(),
+),
+
+GetPage(
+  name: AppRoutes.staffProfile,
+  page: () =>  StaffProfileView(),
+),
   ];
 }

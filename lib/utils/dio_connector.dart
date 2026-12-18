@@ -2,39 +2,35 @@ import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
 
 class DioConnection {
-  static final Dio dio =
-      Dio(
-          BaseOptions(
-            baseUrl: "https://stggems.vidyapp.com/api/",
+  static final Dio dio = Dio(
+    BaseOptions(
+      baseUrl: "https://stggems.vidyapp.com/api/",
+      connectTimeout: const Duration(seconds: 30),
+      receiveTimeout: const Duration(seconds: 30),
+      sendTimeout: const Duration(seconds: 30),
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+      },
+    ),
+  )..interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          // Do not attach old token to login request
+          if (options.extra["skipAuth"] == true) {
+            options.headers.remove("Authorization");
+            return handler.next(options);
+          }
 
-            connectTimeout: const Duration(seconds: 30),
-            receiveTimeout: const Duration(seconds: 30),
-            sendTimeout: const Duration(seconds: 30),
+          final box = GetStorage();
+          final token = box.read<String>("token");
 
-            headers: {
-              "Content-Type": "application/json",
-              "Accept": "application/json",
-            },
-          ),
-        )
-        ..interceptors.add(
-          InterceptorsWrapper(
-            onRequest: (options, handler) {
-              final box = GetStorage();
+          if (token != null && token.isNotEmpty) {
+            options.headers["Authorization"] = "Bearer $token";
+          }
 
-              // Get saved login token
-              final token = box.read<String>("token");
-
-              // Attach token to API request
-              if (token != null && token.isNotEmpty) {
-                options.headers["Authorization"] = "Bearer $token";
-              }
-
-              // print("API URL: ${options.uri}");
-              // print("TOKEN AVAILABLE: ${token != null && token.isNotEmpty}");
-
-              handler.next(options);
-            },
-          ),
-        );
+          handler.next(options);
+        },
+      ),
+    );
 }
