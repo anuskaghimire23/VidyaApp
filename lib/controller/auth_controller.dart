@@ -15,29 +15,25 @@ class AuthController extends GetxController {
   final StorageController storage = StorageController();
 
   Rxn<ProfileModel> profile = Rxn<ProfileModel>();
+  Rxn<StaffProfileModel> staffProfile = Rxn<StaffProfileModel>();
 
   var isProfileLoading = false.obs;
-  var isChangePasswordLoading = false.obs;
-  Rxn<StaffProfileModel> staffProfile =
-      Rxn<StaffProfileModel>();
-
   var isStaffProfileLoading = false.obs;
   var isStaffProfileUpdating = false.obs;
+  var isChangePasswordLoading = false.obs;
 
-  // Staff name controllers
   final TextEditingController staffFirstNameController =
       TextEditingController();
 
   final TextEditingController staffLastNameController =
       TextEditingController();
 
-  final email = TextEditingController();
-  final password = TextEditingController();
+  final TextEditingController email = TextEditingController();
+  final TextEditingController password = TextEditingController();
 
-  final newPassword = TextEditingController();
-  final oldPassword = TextEditingController();
-  final confirmPassword = TextEditingController();
-
+  final TextEditingController newPassword = TextEditingController();
+  final TextEditingController oldPassword = TextEditingController();
+  final TextEditingController confirmPassword = TextEditingController();
 
   var hidePassword = true.obs;
   var obsecure = true.obs;
@@ -47,12 +43,8 @@ class AuthController extends GetxController {
 
   LoginModel? loginModel;
 
-
-  RxMap<String, dynamic> currentUser =
-      <String, dynamic>{}.obs;
-
+  RxMap<String, dynamic> currentUser = <String, dynamic>{}.obs;
   RxString userRole = "".obs;
-
   RxList<String> permissions = <String>[].obs;
 
   void togglePassword() {
@@ -63,16 +55,34 @@ class AuthController extends GetxController {
     obsecure.value = !obsecure.value;
   }
 
+  // Check whether the logged-in user is a student
+  bool get isStudent {
+    final value = currentUser['is_student'];
 
+    return value == true || value == 1 || value == '1';
+  }
+
+  // Check whether the logged-in user is staff
+  bool get isStaff {
+    final value = currentUser['is_student'];
+
+    return value == false || value == 0 || value == '0';
+  }
+
+  // Navigate according to the logged-in user's role
   void navigateToDashboard() {
-    if (currentUser['is_student'] == false) {
+    if (isStaff) {
       Get.offAllNamed(AppRoutes.staffDashboard);
-    } else {
+    } else if (isStudent) {
       Get.offAllNamed(AppRoutes.dashboard);
+    } else {
+      debugPrint(
+        'NAVIGATION ERROR: Unknown user role: ${currentUser['is_student']}',
+      );
     }
   }
 
-
+  // Check saved login session
   Future<void> checkAuth() async {
     final token = storage.getToken();
 
@@ -85,18 +95,21 @@ class AuthController extends GetxController {
       await getCurrentUser();
       navigateToDashboard();
     } catch (e) {
-      print("SESSION ERROR: $e");
+      debugPrint('SESSION ERROR: $e');
 
       await storage.deleteToken();
+
+      currentUser.clear();
+      userRole.value = "";
+      permissions.clear();
 
       Get.offAllNamed(AppRoutes.login);
     }
   }
 
-
+  // Login user
   Future<void> login() async {
-    if (email.text.trim().isEmpty ||
-        password.text.isEmpty) {
+    if (email.text.trim().isEmpty || password.text.isEmpty) {
       Get.snackbar(
         "Required",
         "Please enter email and password.",
@@ -113,48 +126,56 @@ class AuthController extends GetxController {
         password.text.trim(),
       );
 
-      if (response.statusCode == 200 ||
-          response.statusCode == 201) {
-        if (response.data is! Map) {
-          throw Exception("Invalid login response.");
-        }
-
-        final responseData =
-            Map<String, dynamic>.from(response.data);
-
-        loginModel = LoginModel.fromJson(responseData);
-
-        final token = loginModel?.accessToken;
-
-        if (token == null || token.trim().isEmpty) {
-          throw Exception(
-            "Access token not found in login response.",
-          );
-        }
-
-        // Save access token and refresh token
-        await storage.saveLogin(
-          token.trim(),
-          email.text.trim(),
-          refreshToken: loginModel?.refreshToken,
-        );
-
-        // Fetch current user and permissions
-        await getCurrentUser();
-
-        Get.snackbar(
-          "Success",
-          "Login Successful",
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.black,
-          colorText: Colors.white,
-        );
-
-        // Student or staff dashboard
-        navigateToDashboard();
+      if (response.statusCode != 200 &&
+          response.statusCode != 201) {
+        throw Exception("Unable to login.");
       }
+
+      if (response.data is! Map) {
+        throw Exception("Invalid login response.");
+      }
+
+      final responseData =
+          Map<String, dynamic>.from(response.data);
+
+      loginModel = LoginModel.fromJson(responseData);
+
+      final token = loginModel?.accessToken;
+
+      if (token == null || token.trim().isEmpty) {
+        throw Exception("Access token not found in login response.");
+      }
+
+      // Save login token
+      await storage.saveLogin(
+        token.trim(),
+        email.text.trim(),
+        refreshToken: loginModel?.refreshToken,
+      );
+
+      // Clear old user information
+      currentUser.clear();
+      permissions.clear();
+      userRole.value = "";
+
+      // Fetch logged-in user information
+      await getCurrentUser();
+
+      if (!isStudent && !isStaff) {
+        throw Exception("Unable to identify user role.");
+      }
+
+      Get.snackbar(
+        "Success",
+        "Login Successful",
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.black,
+        colorText: Colors.white,
+      );
+
+      navigateToDashboard();
     } on DioException catch (e) {
-      print(
+      debugPrint(
         "LOGIN API ERROR: ${e.response?.data ?? e.message}",
       );
 
@@ -173,7 +194,7 @@ class AuthController extends GetxController {
         snackPosition: SnackPosition.BOTTOM,
       );
     } catch (e) {
-      print("LOGIN ERROR: $e");
+      debugPrint("LOGIN ERROR: $e");
 
       Get.snackbar(
         "Login Failed",
@@ -185,16 +206,14 @@ class AuthController extends GetxController {
     }
   }
 
-
+  // Fetch logged-in user information
   Future<void> getCurrentUser() async {
     final response = await AuthService.fetchCurrentUser();
 
-    if (response.statusCode == 200 &&
-        response.data is Map) {
+    if (response.statusCode == 200 && response.data is Map) {
       final rawData =
           Map<String, dynamic>.from(response.data);
 
-      // Support direct or nested API response
       final Map<String, dynamic> data =
           rawData["data"] is Map
               ? Map<String, dynamic>.from(rawData["data"])
@@ -209,136 +228,144 @@ class AuthController extends GetxController {
           data["user_type"]?.toString() ??
           "";
 
-      // Read permissions
+      // Read user permissions
       final permissionData = data["permissions"];
+
+      permissions.clear();
 
       if (permissionData is List) {
         permissions.assignAll(
-          permissionData
-              .map((item) => item.toString())
-              .toList(),
+          permissionData.map((item) => item.toString()).toList(),
         );
       } else if (permissionData is Map) {
         permissions.assignAll(
           permissionData.entries
-              .where((entry) => entry.value == true)
+              .where((entry) =>
+                  entry.value == true ||
+                  entry.value == 1 ||
+                  entry.value == '1')
               .map((entry) => entry.key.toString())
               .toList(),
         );
       }
 
-      print("CURRENT USER: $data");
-      print("USER ROLE: ${userRole.value}");
-      print("USER PERMISSIONS: ${permissions.toList()}");
+      debugPrint("CURRENT USER: $data");
+      debugPrint("USER ROLE: ${userRole.value}");
+      debugPrint("USER PERMISSIONS: ${permissions.toList()}");
     } else {
-      throw Exception(
-        "Unable to identify current user.",
-      );
+      throw Exception("Unable to identify current user.");
     }
   }
 
- Future<void> getProfile() async {
-  final isStudent = currentUser['is_student'] == true;
-
-  if (isStudent) {
-    await getStudentProfile();
-  } else {
-    await getStaffProfile();
-  }
-}
-
-Future<void> getStudentProfile() async {
-  try {
-    isProfileLoading.value = true;
-
-    final response = await AuthService.fetchProfile();
-
-    if (response.statusCode == 200 && response.data is Map) {
-      final responseData = Map<String, dynamic>.from(response.data);
-
-      final profileData = responseData['data'] is Map
-          ? Map<String, dynamic>.from(responseData['data'])
-          : responseData;
-
-      profile.value = ProfileModel.fromJson(profileData);
-    } else {
-      throw Exception('Invalid student profile response');
-    }
-  } catch (e) {
-    debugPrint('Student profile error: $e');
-
-    Get.snackbar(
-      'Error',
-      'Unable to fetch student profile',
-    );
-  } finally {
-    isProfileLoading.value = false;
-  }
-}
-
-Future<void> getStaffProfile() async {
-  try {
-    isStaffProfileLoading.value = true;
-
-    final response = await AuthService.fetchStaffProfile();
-
-    debugPrint('STAFF PROFILE STATUS: ${response.statusCode}');
-    debugPrint('STAFF PROFILE RESPONSE: ${response.data}');
-
-    if (response.statusCode == 200 && response.data is Map) {
-      final responseData =
-          Map<String, dynamic>.from(response.data);
-
-      final staffModel =
-          StaffProfileModel.fromJson(responseData);
-
-      if (staffModel.success && staffModel.profile != null) {
-        staffProfile.value = staffModel;
-
-        // Do not fetch staff name from first_name/last_name.
-        // Name and role are already available from /me.
-      } else {
-        staffProfile.value = null;
-
-        throw Exception(
-          'Staff profile or DOB data not found in API response.',
-        );
+  // Fetch student or staff profile according to user role
+  Future<void> getProfile() async {
+    try {
+      if (currentUser.isEmpty) {
+        await getCurrentUser();
       }
-    } else {
-      throw Exception('Invalid staff profile response.');
+
+      if (isStudent) {
+        debugPrint("PROFILE: Student login");
+        await getStudentProfile();
+        return;
+      }
+
+      if (isStaff) {
+        debugPrint("PROFILE: Staff login");
+        await getStaffProfile();
+        return;
+      }
+
+      debugPrint(
+        "PROFILE ERROR: Unknown user role: ${currentUser['is_student']}",
+      );
+    } catch (e) {
+      debugPrint("GET PROFILE ERROR: $e");
     }
-  } on DioException catch (e) {
-    debugPrint(
-      'STAFF PROFILE API ERROR: ${e.response?.data ?? e.message}',
-    );
-
-    Get.snackbar(
-      'Error',
-      'Unable to fetch staff profile.',
-      snackPosition: SnackPosition.BOTTOM,
-    );
-  } catch (e) {
-    debugPrint('STAFF PROFILE ERROR: $e');
-
-    Get.snackbar(
-      'Error',
-      e.toString().replaceFirst('Exception: ', ''),
-      snackPosition: SnackPosition.BOTTOM,
-    );
-  } finally {
-    isStaffProfileLoading.value = false;
   }
-}
 
-     
+  // Fetch student profile
+  Future<void> getStudentProfile() async {
+    try {
+      isProfileLoading.value = true;
 
+      final response = await AuthService.fetchProfile();
+
+      if (response.statusCode == 200 && response.data is Map) {
+        final responseData =
+            Map<String, dynamic>.from(response.data);
+
+        final profileData = responseData['data'] is Map
+            ? Map<String, dynamic>.from(responseData['data'])
+            : responseData;
+
+        profile.value = ProfileModel.fromJson(profileData);
+      } else {
+        throw Exception("Invalid student profile response.");
+      }
+    } catch (e) {
+      debugPrint("STUDENT PROFILE ERROR: $e");
+
+      Get.snackbar(
+        "Error",
+        "Unable to fetch student profile",
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      isProfileLoading.value = false;
+    }
+  }
+
+  // Fetch staff profile
+  Future<void> getStaffProfile() async {
+    try {
+      isStaffProfileLoading.value = true;
+
+      final response = await AuthService.fetchStaffProfile();
+
+      if (response.statusCode == 200 && response.data is Map) {
+        final responseData =
+            Map<String, dynamic>.from(response.data);
+
+        final profileData = responseData['data'] is Map
+            ? Map<String, dynamic>.from(responseData['data'])
+            : responseData;
+
+        staffProfile.value =
+            StaffProfileModel.fromJson(profileData);
+
+        debugPrint("STAFF PROFILE: $profileData");
+      } else {
+        throw Exception("Invalid staff profile response.");
+      }
+    } on DioException catch (e) {
+      debugPrint(
+        "STAFF PROFILE ERROR: ${e.response?.data ?? e.message}",
+      );
+
+      Get.snackbar(
+        "Error",
+        "Unable to fetch staff profile",
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } catch (e) {
+      debugPrint("STAFF PROFILE ERROR: $e");
+
+      Get.snackbar(
+        "Error",
+        "Unable to fetch staff profile",
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      isStaffProfileLoading.value = false;
+    }
+  }
+
+  // Update staff profile
   Future<void> updateStaffProfile() async {
     try {
-      final firstName =
-          staffFirstNameController.text.trim();
-
-      final lastName =
-          staffLastNameController.text.trim();
+      final firstName = staffFirstNameController.text.trim();
+      final lastName = staffLastNameController.text.trim();
 
       if (firstName.isEmpty || lastName.isEmpty) {
         Get.snackbar(
@@ -351,8 +378,7 @@ Future<void> getStaffProfile() async {
 
       isStaffProfileUpdating.value = true;
 
-      final response =
-          await AuthService.updateStaffProfile(
+      final response = await AuthService.updateStaffProfile(
         firstName: firstName,
         lastName: lastName,
       );
@@ -361,25 +387,30 @@ Future<void> getStaffProfile() async {
           response.data['success'] == true) {
         Get.snackbar(
           "Success",
-          response.data['message'] ??
+          response.data['message']?.toString() ??
               "Profile updated successfully.",
           snackPosition: SnackPosition.BOTTOM,
         );
 
-        // Refresh /me and /web/profile
+        // Refresh staff profile
         await getStaffProfile();
+
+        // Refresh current user information
+        await getCurrentUser();
       } else {
+        final message = response.data is Map
+            ? response.data['message']?.toString() ??
+                "Profile update failed."
+            : "Profile update failed.";
+
         Get.snackbar(
           "Error",
-          response.data is Map
-              ? response.data['message'] ??
-                  "Profile update failed."
-              : "Profile update failed.",
+          message,
           snackPosition: SnackPosition.BOTTOM,
         );
       }
     } on DioException catch (e) {
-      print(
+      debugPrint(
         "STAFF PROFILE UPDATE ERROR: ${e.response?.data ?? e.message}",
       );
 
@@ -397,7 +428,7 @@ Future<void> getStaffProfile() async {
         snackPosition: SnackPosition.BOTTOM,
       );
     } catch (e) {
-      print("STAFF PROFILE UPDATE ERROR: $e");
+      debugPrint("STAFF PROFILE UPDATE ERROR: $e");
 
       Get.snackbar(
         "Update Failed",
@@ -409,9 +440,29 @@ Future<void> getStaffProfile() async {
     }
   }
 
-
+  // Change password
   Future<void> changePassword() async {
     try {
+      if (oldPassword.text.trim().isEmpty ||
+          newPassword.text.trim().isEmpty) {
+        Get.snackbar(
+          "Required",
+          "Please enter your old and new password.",
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return;
+      }
+
+      if (newPassword.text.trim() !=
+          confirmPassword.text.trim()) {
+        Get.snackbar(
+          "Validation",
+          "New password and confirm password do not match.",
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return;
+      }
+
       isChangePasswordLoading.value = true;
 
       final response = await AuthService.resetPassword(
@@ -439,8 +490,6 @@ Future<void> getStaffProfile() async {
         newPassword.clear();
         confirmPassword.clear();
 
-        navigateToDashboard();
-
         Get.snackbar(
           "Change Password",
           successMessage,
@@ -448,8 +497,11 @@ Future<void> getStaffProfile() async {
         );
       }
     } on DioException catch (e) {
-      String errorMessage =
-          "Unable to update password.";
+      debugPrint(
+        "CHANGE PASSWORD ERROR: ${e.response?.data ?? e.message}",
+      );
+
+      String errorMessage = "Unable to update password.";
 
       final data = e.response?.data;
 
@@ -467,6 +519,8 @@ Future<void> getStaffProfile() async {
         snackPosition: SnackPosition.BOTTOM,
       );
     } catch (e) {
+      debugPrint("CHANGE PASSWORD ERROR: $e");
+
       Get.snackbar(
         "Change Password Failed",
         e.toString().replaceFirst("Exception: ", ""),
@@ -477,13 +531,14 @@ Future<void> getStaffProfile() async {
     }
   }
 
+  // Logout user
   Future<void> logout() async {
     try {
       await AuthService.logout();
     } catch (e) {
-      print("LOGOUT API ERROR: $e");
+      debugPrint("LOGOUT API ERROR: $e");
     } finally {
-      // Always clear local session
+      // Clear local login session
       await storage.deleteToken();
 
       loginModel = null;
@@ -495,7 +550,12 @@ Future<void> getStaffProfile() async {
       userRole.value = "";
       permissions.clear();
 
+      email.clear();
       password.clear();
+
+      oldPassword.clear();
+      newPassword.clear();
+      confirmPassword.clear();
 
       staffFirstNameController.clear();
       staffLastNameController.clear();
@@ -504,7 +564,7 @@ Future<void> getStaffProfile() async {
     }
   }
 
-
+  // Lifecycle
   @override
   void onInit() {
     super.onInit();

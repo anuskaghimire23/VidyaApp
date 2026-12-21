@@ -246,7 +246,7 @@ class ChatController extends GetxController {
   @override
   void onClose() {
     stopPolling(clearConversation: true);
-    messageController.dispose();
+    messageController.clear();
     super.onClose();
   }
 }

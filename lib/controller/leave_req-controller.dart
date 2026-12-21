@@ -116,8 +116,8 @@ class LeaveRequestController extends GetxController {
 
   @override
   void onClose() {
-    subject.dispose();
-    reason.dispose();
+    subject.clear();
+    reason.clear();
     super.onClose();
   }
 }

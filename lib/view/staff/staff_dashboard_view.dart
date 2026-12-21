@@ -327,7 +327,7 @@ class StaffDashboardView extends GetView<StaffDashboardController> {
   }
 
   // PROFILE IMAGE KEY
-  // Must match StaffProfileView.
+  
 
   String _getStaffImageKey(Map<String, dynamic> user) {
     final staffId =

@@ -1,6 +1,7 @@
 
 import 'dart:async';
 
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -323,8 +324,8 @@ class MessageController extends GetxController {
   void onClose() {
     stopPolling(clearConversation: true);
 
-    messageController.dispose();
-    searchController.dispose();
+    messageController.clear();
+    searchController.clear();
 
     super.onClose();
   }
