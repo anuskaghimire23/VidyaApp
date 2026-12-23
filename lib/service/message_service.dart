@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:vidya_app/model/chat_contact_model.dart';
 import 'package:vidya_app/model/chat_message_model.dart';
 import 'package:vidya_app/model/conversation_model.dart';
+import 'package:vidya_app/model/message_model.dart';
 import 'package:vidya_app/utils/dio_connector.dart';
 
 class MessageService {
@@ -14,7 +15,40 @@ class MessageService {
             ? dio
             : DioConnection.dio;
 
-  // 1. Get available contacts
+  // ANNOUNCEMENTS: GET /message
+  Future<MessageModel> getAnnouncements() async {
+    final response = await dio.get('message');
+
+    final body = response.data is Map
+        ? Map<String, dynamic>.from(response.data)
+        : <String, dynamic>{'data': response.data};
+
+    return MessageModel.fromJson(body);
+  }
+
+  // ANNOUNCEMENT DETAILS: GET /message/{id}
+  Future<Datum> getAnnouncementDetails(int id) async {
+    final response = await dio.get('message/$id');
+
+    final body = response.data;
+
+    if (body is Map) {
+      dynamic data = body['data'] ?? body;
+
+      // Some APIs return data inside another data object.
+      if (data is Map && data['message'] is Map) {
+        data = data['message'];
+      }
+
+      if (data is Map) {
+        return Datum.fromJson(Map<String, dynamic>.from(data));
+      }
+    }
+
+    throw Exception('Invalid announcement details response.');
+  }
+
+  // CHAT CONTACTS
   Future<ChatContactModel> getChatContacts() async {
     final response = await dio.get('chat/contacts');
 
@@ -25,7 +59,7 @@ class MessageService {
     return ChatContactModel.fromJson(body);
   }
 
-  // 2. Get existing conversations
+  // CHAT CONVERSATIONS
   Future<ChatConversationModel> getChatConversations() async {
     final response = await dio.get('chat/conversations');
 
@@ -36,7 +70,7 @@ class MessageService {
     return ChatConversationModel.fromJson(body);
   }
 
-  // 3. Open or create a conversation
+  // OPEN OR CREATE CONVERSATION
   Future<int> openConversation(int userId) async {
     final response = await dio.post(
       'chat/conversations',
@@ -53,7 +87,8 @@ class MessageService {
         final conversation = data['conversation'];
 
         conversationId = _toInt(
-          data['id'] ?? (conversation is Map ? conversation['id'] : null),
+          data['id'] ??
+              (conversation is Map ? conversation['id'] : null),
         );
       } else {
         conversationId = _toInt(body['id']);
@@ -67,14 +102,15 @@ class MessageService {
     return conversationId;
   }
 
-  // 4. Get messages in a conversation
+  // GET CHAT MESSAGES
   Future<ChatMessageModel> getChatMessages(
     int conversationId, {
     int? afterId,
   }) async {
     final response = await dio.get(
       'chat/conversations/$conversationId/messages',
-      queryParameters: afterId == null ? null : {'after_id': afterId},
+      queryParameters:
+          afterId == null ? null : {'after_id': afterId},
     );
 
     final body = response.data is Map
@@ -84,7 +120,7 @@ class MessageService {
     return ChatMessageModel.fromJson(body);
   }
 
-  // 5. Send a message with optional attachments
+  // SEND CHAT MESSAGE
   Future<ChatMessage> sendChatMessage(
     int conversationId,
     String message, {
@@ -113,9 +149,11 @@ class MessageService {
     );
 
     final body = response.data;
-    dynamic messageJson = body is Map ? (body['data'] ?? body) : body;
+    dynamic messageJson =
+        body is Map ? (body['data'] ?? body) : body;
 
-    if (messageJson is Map && messageJson['message'] is Map) {
+    if (messageJson is Map &&
+        messageJson['message'] is Map) {
       messageJson = messageJson['message'];
     }
 
@@ -128,7 +166,7 @@ class MessageService {
     );
   }
 
-  // 6. Get unread message count
+  // UNREAD COUNT
   Future<int> getUnreadCount() async {
     final response = await dio.get('chat/unread-count');
     final body = response.data;
@@ -145,9 +183,7 @@ class MessageService {
             0;
       }
 
-      if (data != null) {
-        return _toInt(data) ?? 0;
-      }
+      if (data != null) return _toInt(data) ?? 0;
 
       return _toInt(
             body['unread'] ??

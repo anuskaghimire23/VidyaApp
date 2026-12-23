@@ -1,13 +1,13 @@
 
 import 'dart:async';
 
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'package:vidya_app/model/chat_contact_model.dart';
 import 'package:vidya_app/model/chat_message_model.dart';
 import 'package:vidya_app/model/conversation_model.dart';
+import 'package:vidya_app/model/message_model.dart';
 import 'package:vidya_app/service/message_service.dart';
 
 class MessageController extends GetxController {
@@ -15,14 +15,14 @@ class MessageController extends GetxController {
 
   MessageController({required this.service});
 
-  // Contacts
+  // Existing chat data
   final contacts = <ChatContactDatum>[].obs;
-
-  // Conversations
   final conversations = <ChatConversationDatum>[].obs;
-
-  // Current conversation messages
   final messages = <ChatMessage>[].obs;
+
+  // Announcements
+  final announcements = <Datum>[].obs;
+  final isAnnouncementsLoading = false.obs;
 
   // Search
   final searchController = TextEditingController();
@@ -46,7 +46,6 @@ class MessageController extends GetxController {
   int? currentConversationId;
   bool isPolling = false;
 
-  // Filter contacts by search
   List<ChatContactDatum> get filteredContacts {
     final query = searchQuery.value.trim().toLowerCase();
 
@@ -65,13 +64,42 @@ class MessageController extends GetxController {
     super.onInit();
 
     loadChat();
+    loadAnnouncements();
 
     searchController.addListener(() {
       searchQuery.value = searchController.text;
     });
   }
 
-  // Load contacts, conversations and unread count
+  // Load announcements from GET /message
+  Future<void> loadAnnouncements() async {
+    if (isAnnouncementsLoading.value) return;
+
+    try {
+      isAnnouncementsLoading.value = true;
+
+      final result = await service.getAnnouncements();
+
+      announcements.assignAll(
+        result.data.where((item) => item.status == null || item.status == 1),
+      );
+
+      debugPrint('ANNOUNCEMENTS: ${announcements.length}');
+    } catch (e, stackTrace) {
+      debugPrint('ANNOUNCEMENT LOAD ERROR: $e');
+      debugPrint('$stackTrace');
+
+      Get.snackbar(
+        'Error',
+        'Unable to load announcements. Please try again.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      isAnnouncementsLoading.value = false;
+    }
+  }
+
+  // Existing chat loading
   Future<void> loadChat() async {
     if (isLoading.value) return;
 
@@ -91,10 +119,6 @@ class MessageController extends GetxController {
       contacts.assignAll(contactResult.data);
       conversations.assignAll(conversationResult.data);
       unreadCount.value = unreadResult;
-
-      debugPrint('Contacts: ${contacts.length}');
-      debugPrint('Conversations: ${conversations.length}');
-      debugPrint('Unread messages: ${unreadCount.value}');
     } catch (e, stackTrace) {
       debugPrint('CHAT LOAD ERROR: $e');
       debugPrint('$stackTrace');
@@ -109,7 +133,6 @@ class MessageController extends GetxController {
     }
   }
 
-  // Open or create conversation
   Future<int?> openConversation(int userId) async {
     try {
       return await service.openConversation(userId);
@@ -127,12 +150,10 @@ class MessageController extends GetxController {
     }
   }
 
-  // Load conversation messages
   Future<void> loadMessages(int conversationId) async {
     stopPolling();
 
     currentConversationId = conversationId;
-
     isMessagesLoading.value = true;
     messages.clear();
     selectedFilePaths.clear();
@@ -165,7 +186,6 @@ class MessageController extends GetxController {
     }
   }
 
-  // Start polling every 3 seconds
   void startPolling() {
     messageTimer?.cancel();
 
@@ -175,7 +195,6 @@ class MessageController extends GetxController {
     );
   }
 
-  // Fetch only new messages
   Future<void> getNewMessages() async {
     final conversationId = currentConversationId;
 
@@ -203,10 +222,10 @@ class MessageController extends GetxController {
       bool addedNew = false;
 
       for (final message in result.messages) {
-        final alreadyExists = message.id != null &&
+        final exists = message.id != null &&
             messages.any((item) => item.id == message.id);
 
-        if (!alreadyExists) {
+        if (!exists) {
           messages.add(message);
           addedNew = true;
         }
@@ -214,9 +233,7 @@ class MessageController extends GetxController {
 
       canSend.value = result.canSend;
 
-      if (addedNew) {
-        await getUnreadCount();
-      }
+      if (addedNew) await getUnreadCount();
     } catch (e) {
       debugPrint('MESSAGE POLLING ERROR: $e');
     } finally {
@@ -224,7 +241,6 @@ class MessageController extends GetxController {
     }
   }
 
-  // Send message
   Future<void> sendMessage() async {
     final text = messageController.text.trim();
     final files = selectedFilePaths.toList();
@@ -248,12 +264,10 @@ class MessageController extends GetxController {
 
       if (currentConversationId != conversationId) return;
 
-      final alreadyExists = sentMessage.id != null &&
+      final exists = sentMessage.id != null &&
           messages.any((item) => item.id == sentMessage.id);
 
-      if (!alreadyExists) {
-        messages.add(sentMessage);
-      }
+      if (!exists) messages.add(sentMessage);
 
       messageController.clear();
       selectedFilePaths.clear();
@@ -273,7 +287,6 @@ class MessageController extends GetxController {
     }
   }
 
-  // Add selected attachments
   void addAttachments(List<String> paths) {
     for (final path in paths) {
       if (path.trim().isNotEmpty &&
@@ -283,14 +296,12 @@ class MessageController extends GetxController {
     }
   }
 
-  // Remove attachment
   void removeAttachmentAt(int index) {
     if (index >= 0 && index < selectedFilePaths.length) {
       selectedFilePaths.removeAt(index);
     }
   }
 
-  // Refresh unread count
   Future<void> getUnreadCount() async {
     try {
       unreadCount.value = await service.getUnreadCount();
@@ -299,7 +310,6 @@ class MessageController extends GetxController {
     }
   }
 
-  // Stop polling
   void stopPolling({bool clearConversation = false}) {
     messageTimer?.cancel();
     messageTimer = null;
@@ -309,24 +319,19 @@ class MessageController extends GetxController {
     }
   }
 
-  // Close current chat
   void closeConversation() {
     stopPolling(clearConversation: true);
-
     messages.clear();
     selectedFilePaths.clear();
     messageController.clear();
-
     isMessagesLoading.value = false;
   }
 
   @override
   void onClose() {
     stopPolling(clearConversation: true);
-
-    messageController.clear();
-    searchController.clear();
-
+    messageController.dispose();
+    searchController.dispose();
     super.onClose();
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:vidya_app/controller/auth_controller.dart';
@@ -145,7 +146,7 @@ class DashboardView extends GetView<DashboardController> {
                               );
                             }),
 
-                             Text(
+                            Text(
                               "Have a great day!",
                               style: TextStyle(
                                 fontSize: 11,
@@ -158,7 +159,7 @@ class DashboardView extends GetView<DashboardController> {
 
                       // Profile Menu
                       PopupMenuButton<String>(
-                        icon:  CircleAvatar(
+                        icon: CircleAvatar(
                           backgroundColor: Colors.white,
                           child: Icon(
                             Icons.account_circle_outlined,
@@ -169,7 +170,7 @@ class DashboardView extends GetView<DashboardController> {
                         color: Colors.white,
                         elevation: 5,
                         position: PopupMenuPosition.under,
-                        offset:  Offset(-150, 5),
+                        offset: Offset(-150, 5),
 
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
@@ -187,7 +188,7 @@ class DashboardView extends GetView<DashboardController> {
                               textCancel: "No",
                               textConfirm: "Yes",
                               confirmTextColor: Colors.white,
-                              buttonColor:  Color(0xFF35419B),
+                              buttonColor: Color(0xFF35419B),
 
                               onCancel: () {
                                 Get.back();
@@ -452,104 +453,235 @@ class DashboardView extends GetView<DashboardController> {
                   const Gap(12),
 
                   // w4 Education Dropdown
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Column(
-                      children: [
-                        InkWell(
-                          onTap: () {
-                            controller.toggleEducation();
-                          },
-                          child: Row(
-                            children: [
-                              CircleAvatar(
-                                backgroundColor: const Color(0xFFFFF5E5),
-                                child: SvgPicture.asset(
-                                  'assets/icons/education.svg',
-                                  width: 20,
-                                  height: 20,
+                  // Container(
+                  //   padding: const EdgeInsets.all(12),
+                  //   decoration: BoxDecoration(
+                  //     color: Colors.white,
+                  //     borderRadius: BorderRadius.circular(20),
+                  //   ),
+                  //   child: Column(
+                  //     children: [
+                  //       InkWell(
+                  //         onTap: () {
+                  //           controller.toggleEducation();
+                  //         },
+                  //         child: Row(
+                  //           children: [
+                  //             CircleAvatar(
+                  //               backgroundColor: const Color(0xFFFFF5E5),
+                  //               child: SvgPicture.asset(
+                  //                 'assets/icons/education.svg',
+                  //                 width: 20,
+                  //                 height: 20,
+                  //               ),
+                  //             ),
+
+                  //             const Gap(12),
+
+                  //             const Expanded(
+                  //               child: Text(
+                  //                 "Education",
+                  //                 style: TextStyle(
+                  //                   fontWeight: FontWeight.bold,
+                  //                   fontSize: 13,
+                  //                 ),
+                  //               ),
+                  //             ),
+
+                  //             Obx(() {
+                  //               return Icon(
+                  //                 controller.educationExpanded.value
+                  //                     ? Icons.keyboard_arrow_up
+                  //                     : Icons.keyboard_arrow_down,
+                  //               );
+                  //             }),
+                  //           ],
+                  //         ),
+                  //       ),
+
+                  //       Obx(() {
+                  //         if (!controller.educationExpanded.value) {
+                  //           return const SizedBox();
+                  //         }
+
+                  //         return Column(
+                  //           children: [
+                  //             const Gap(10),
+
+                  //             // Subjects
+                  //             CategoryItem(
+                  //               icon: 'assets/icons/subjects.svg',
+                  //               title: "Subjects",
+                  //               onTap: () {
+                  //                 Get.toNamed(AppRoutes.subjects);
+                  //               },
+                  //             ),
+
+                  //             // Assignments
+                  //             CategoryItem(
+                  //               icon: 'assets/icons/assignments.svg',
+                  //               title: "Assignments",
+                  //               onTap: () {
+                  //                 Get.toNamed(AppRoutes.assignments);
+                  //               },
+                  //             ),
+
+                  //             // Resources
+                  //             CategoryItem(
+                  //               icon: 'assets/icons/resources.svg',
+                  //               title: "Resources",
+                  //               onTap: () {
+                  //                 Get.toNamed(
+                  //                   AppRoutes.resources,
+                  //                   arguments: 441,
+                  //                 );
+                  //               },
+                  //             ),
+
+                  //             // My Attendance
+                  //             CategoryItem(
+                  //               icon: 'assets/icons/attendance.svg',
+                  //               title: "My Attendance",
+                  //               onTap: () {
+                  //                 Get.toNamed(AppRoutes.attendance);
+                  //               },
+                  //             ),
+                  //           ],
+                  //         );
+                  //       }),
+                  //     ],
+                  //   ),
+                  // ),
+                  Builder(
+                    builder: (context) {
+                      final k = MediaQuery.sizeOf(context).width / 586;
+                      final radius = BorderRadius.circular(40 * k);
+
+                      return Column(
+                        children: [
+                          // Container 1: Education
+                          Material(
+                            color: Colors.white,
+                            borderRadius: radius,
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              onTap: () => controller.toggleEducation(),
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 19 * k, // same as CategoryItem
+                                  vertical: 26 * k,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 65 * k,
+                                      height: 65 * k,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFFEF7EB),
+                                        borderRadius: BorderRadius.circular(
+                                          20 * k,
+                                        ),
+                                      ),
+                                      child: SvgPicture.asset(
+                                        'assets/icons/education.svg',
+                                        width: 33 * k,
+                                        height: 33 * k,
+                                        colorFilter: const ColorFilter.mode(
+                                          Color(0xFFF59E0B),
+                                          BlendMode.srcIn,
+                                        ),
+                                      ),
+                                    ),
+                                    Gap(26 * k),
+                                    Expanded(
+                                      child: Text(
+                                        'Education',
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 20 * k,
+                                          fontWeight: FontWeight.w700,
+                                          color: const Color(0xFF0F172A),
+                                        ),
+                                      ),
+                                    ),
+                                    Container(
+                                      width: 39 * k,
+                                      height: 39 * k,
+                                      margin: EdgeInsets.only(right: 24 * k),
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: const Color(0xFFE2E8F0),
+                                        ),
+                                      ),
+                                      child: Obx(
+                                        () => Icon(
+                                          controller.educationExpanded.value
+                                              ? Icons.keyboard_arrow_up
+                                              : Icons.keyboard_arrow_down,
+                                          size: 30 * k,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
+                            ),
+                          ),
 
-                              const Gap(12),
+                          // Gap, then container 2: dropdown
+                          Obx(() {
+                            if (!controller.educationExpanded.value) {
+                              return const SizedBox.shrink();
+                            }
 
-                              const Expanded(
-                                child: Text(
-                                  "Education",
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
+                            return Padding(
+                              padding: EdgeInsets.only(top: 32 * k),
+                              child: Material(
+                                color: Colors.white,
+                                borderRadius: radius,
+                                clipBehavior: Clip.antiAlias,
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: 7 * k,
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      CategoryItem(
+                                        icon: 'assets/icons/subjects.svg',
+                                        title: 'Subjects',
+                                        onTap: () =>
+                                            Get.toNamed(AppRoutes.subjects),
+                                      ),
+                                      CategoryItem(
+                                        icon: 'assets/icons/assignments.svg',
+                                        title: 'Assignments',
+                                        onTap: () =>
+                                            Get.toNamed(AppRoutes.assignments),
+                                      ),
+                                      CategoryItem(
+                                        icon: 'assets/icons/resources.svg',
+                                        title: 'Resources',
+                                        onTap: () => Get.toNamed(
+                                          AppRoutes.resources,
+                                          arguments: 441,
+                                        ),
+                                      ),
+                                      CategoryItem(
+                                        icon: 'assets/icons/attendance.svg',
+                                        title: 'My Attendance',
+                                        onTap: () =>
+                                            Get.toNamed(AppRoutes.attendance),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
-
-                              Obx(() {
-                                return Icon(
-                                  controller.educationExpanded.value
-                                      ? Icons.keyboard_arrow_up
-                                      : Icons.keyboard_arrow_down,
-                                );
-                              }),
-                            ],
-                          ),
-                        ),
-
-                        Obx(() {
-                          if (!controller.educationExpanded.value) {
-                            return const SizedBox();
-                          }
-
-                          return Column(
-                            children: [
-                              const Gap(10),
-
-                              // Subjects
-                              CategoryItem(
-                                icon: 'assets/icons/subjects.svg',
-                                title: "Subjects",
-                                onTap: () {
-                                  Get.toNamed(AppRoutes.subjects);
-                                },
-                              ),
-
-                              // Assignments
-                              CategoryItem(
-                                icon: 'assets/icons/assignments.svg',
-                                title: "Assignments",
-                                onTap: () {
-                                  Get.toNamed(AppRoutes.assignments);
-                                },
-                              ),
-
-                              // Resources
-                              CategoryItem(
-                                icon: 'assets/icons/resources.svg',
-                                title: "Resources",
-                                onTap: () {
-                                  Get.toNamed(
-                                    AppRoutes.resources,
-                                    arguments: 441,
-                                  );
-                                },
-                              ),
-
-                              // My Attendance
-                              CategoryItem(
-                                icon: 'assets/icons/attendance.svg',
-                                title: "My Attendance",
-                                onTap: () {
-                                  Get.toNamed(AppRoutes.attendance);
-                                },
-                              ),
-                            ],
-                          );
-                        }),
-                      ],
-                    ),
+                            );
+                          }),
+                        ],
+                      );
+                    },
                   ),
 
                   const Gap(15),
@@ -562,7 +694,7 @@ class DashboardView extends GetView<DashboardController> {
                       Expanded(
                         child: SmallCard(
                           title: "Events",
-                          subtitle: "Go to Calendar",
+                          subtitle: "Go to \n Calendar",
                           icon: 'assets/icons/events.svg',
                           color: Colors.blue,
                           onTap: () {
@@ -576,9 +708,9 @@ class DashboardView extends GetView<DashboardController> {
                       Expanded(
                         child: SmallCard(
                           title: "Finance",
-                          subtitle: "Check Your Bills",
+                          subtitle: "Check Your \n Bills",
                           icon: 'assets/icons/finance.svg',
-                          color: Colors.orange,
+                          color: SmallCard.financeColor,
                           onTap: () {
                             Get.toNamed('/finance');
                           },

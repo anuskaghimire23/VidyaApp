@@ -63,7 +63,7 @@ class ChatView extends GetView<MessageController> {
       if (controller.isLoading.value && controller.conversations.isEmpty) {
         return const Center(child: CircularProgressIndicator());
       }
-
+ 
       return Scaffold(
         backgroundColor: const Color(0xFFF5F6FA),
         body: RefreshIndicator(

@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vidya_app/controller/auth_controller.dart';
+import 'package:vidya_app/routes/app_routes.dart';
 
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
@@ -11,17 +12,21 @@ class SplashView extends StatefulWidget {
 }
 
 class _SplashViewState extends State<SplashView> {
+  bool _authCheckStarted = false;
+
   @override
   void initState() {
     super.initState();
 
-    // Wait until the first frame is rendered,
-    // then allow AuthController to check authentication.
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _authCheckStarted) return;
+
+      _authCheckStarted = true;
+
       if (Get.isRegistered<AuthController>()) {
         Get.find<AuthController>().checkAuth();
       } else {
-        Get.offAllNamed('/login');
+        Get.offAllNamed(AppRoutes.login);
       }
     });
   }
@@ -29,6 +34,7 @@ class _SplashViewState extends State<SplashView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF7F7FA),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

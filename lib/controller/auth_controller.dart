@@ -567,24 +567,26 @@ Future<void> changePassword() async {
   }
 
   // Lifecycle
-  @override
-  void onInit() {
-    super.onInit();
-    checkAuth();
-  }
+ @override
+void onInit() {
+  super.onInit();
 
-  @override
-  void onClose() {
-    email.dispose();
-    password.dispose();
+  // Do not call checkAuth() here.
+  // SplashView handles authentication checking.
+}
 
-    newPassword.dispose();
-    oldPassword.dispose();
-    confirmPassword.dispose();
+@override
+void onClose() {
+  email.dispose();
+  password.dispose();
 
-    staffFirstNameController.dispose();
-    staffLastNameController.dispose();
+  newPassword.dispose();
+  oldPassword.dispose();
+  confirmPassword.dispose();
 
-    super.onClose();
-  }
+  staffFirstNameController.dispose();
+  staffLastNameController.dispose();
+
+  super.onClose();
+}
 }
