@@ -26,12 +26,19 @@ class AuthService {
         "email": email,
         "password": password,
       },
+      // options: Options(
+      //   headers: {
+      //     "Accept": "application/json",
+      //     "Content-Type": "application/json",
+      //   },
+      // ),
       options: Options(
-        headers: {
-          "Accept": "application/json",
-          "Content-Type": "application/json",
-        },
-      ),
+  extra: {"skipAuth": true},
+  headers: {
+    "Accept": "application/json",
+    "Content-Type": "application/json",
+  },
+),
     );
 
     return response;

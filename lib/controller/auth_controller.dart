@@ -441,95 +441,97 @@ class AuthController extends GetxController {
   }
 
   // Change password
-  Future<void> changePassword() async {
-    try {
-      if (oldPassword.text.trim().isEmpty ||
-          newPassword.text.trim().isEmpty) {
-        Get.snackbar(
-          "Required",
-          "Please enter your old and new password.",
-          snackPosition: SnackPosition.BOTTOM,
-        );
-        return;
-      }
 
-      if (newPassword.text.trim() !=
-          confirmPassword.text.trim()) {
-        Get.snackbar(
-          "Validation",
-          "New password and confirm password do not match.",
-          snackPosition: SnackPosition.BOTTOM,
-        );
-        return;
-      }
-
-      isChangePasswordLoading.value = true;
-
-      final response = await AuthService.resetPassword(
-        oldPassword.text.trim(),
-        newPassword.text.trim(),
-      );
-
-      if (response.statusCode == 200 ||
-          response.statusCode == 201) {
-        ChangePasswordModel? result;
-
-        if (response.data is Map) {
-          result = ChangePasswordModel.fromJson(
-            Map<String, dynamic>.from(response.data),
-          );
-        }
-
-        final successMessage =
-            (result?.message != null &&
-                    result!.message!.trim().isNotEmpty)
-                ? result.message!.trim()
-                : "Password updated successfully.";
-
-        oldPassword.clear();
-        newPassword.clear();
-        confirmPassword.clear();
-
-        Get.snackbar(
-          "Change Password",
-          successMessage,
-          snackPosition: SnackPosition.BOTTOM,
-        );
-      }
-    } on DioException catch (e) {
-      debugPrint(
-        "CHANGE PASSWORD ERROR: ${e.response?.data ?? e.message}",
-      );
-
-      String errorMessage = "Unable to update password.";
-
-      final data = e.response?.data;
-
-      if (data is Map) {
-        final msg = data["message"] ?? data["error"];
-
-        if (msg != null) {
-          errorMessage = msg.toString();
-        }
-      }
-
+// Change password
+Future<void> changePassword() async {
+  try {
+    // Validate old and new password
+    if (oldPassword.text.trim().isEmpty ||
+        newPassword.text.trim().isEmpty) {
       Get.snackbar(
-        "Change Password Failed",
-        errorMessage,
+        "Required",
+        "Please enter your old and new password.",
         snackPosition: SnackPosition.BOTTOM,
       );
-    } catch (e) {
-      debugPrint("CHANGE PASSWORD ERROR: $e");
-
-      Get.snackbar(
-        "Change Password Failed",
-        e.toString().replaceFirst("Exception: ", ""),
-        snackPosition: SnackPosition.BOTTOM,
-      );
-    } finally {
-      isChangePasswordLoading.value = false;
+      return;
     }
+
+    isChangePasswordLoading.value = true;
+
+    // Call change password API
+    final response = await AuthService.resetPassword(
+      oldPassword.text.trim(),
+      newPassword.text.trim(),
+    );
+
+    if (response.statusCode == 200 ||
+        response.statusCode == 201) {
+      ChangePasswordModel? result;
+
+      if (response.data is Map) {
+        result = ChangePasswordModel.fromJson(
+          Map<String, dynamic>.from(response.data),
+        );
+      }
+
+      final successMessage =
+          (result?.message != null &&
+                  result!.message!.trim().isNotEmpty)
+              ? result.message!.trim()
+              : "Password updated successfully.";
+
+      // Clear password fields after success
+      oldPassword.clear();
+      newPassword.clear();
+
+      Get.snackbar(
+        "Success",
+        successMessage,
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.black,
+        colorText: Colors.white,
+      );
+    } else {
+      Get.snackbar(
+        "Change Password Failed",
+        "Unable to update password. Please try again.",
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
+  } on DioException catch (e) {
+    debugPrint(
+      "CHANGE PASSWORD ERROR: ${e.response?.data ?? e.message}",
+    );
+
+    String errorMessage = "Unable to update password.";
+
+    final data = e.response?.data;
+
+    if (data is Map) {
+      final msg = data["message"] ?? data["error"];
+
+      if (msg != null) {
+        errorMessage = msg.toString();
+      }
+    }
+
+    Get.snackbar(
+      "Change Password Failed",
+      errorMessage,
+      snackPosition: SnackPosition.BOTTOM,
+    );
+  } catch (e) {
+    debugPrint("CHANGE PASSWORD ERROR: $e");
+
+    Get.snackbar(
+      "Change Password Failed",
+      e.toString().replaceFirst("Exception: ", ""),
+      snackPosition: SnackPosition.BOTTOM,
+    );
+  } finally {
+    isChangePasswordLoading.value = false;
   }
+}
 
   // Logout user
   Future<void> logout() async {

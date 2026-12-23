@@ -1,3 +1,4 @@
+
 import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -16,7 +17,6 @@ class DioConnection {
   )..interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
-          // Do not attach old token to login request
           if (options.extra["skipAuth"] == true) {
             options.headers.remove("Authorization");
             return handler.next(options);
@@ -25,11 +25,23 @@ class DioConnection {
           final box = GetStorage();
           final token = box.read<String>("token");
 
-          if (token != null && token.isNotEmpty) {
+          if (token != null && token.trim().isNotEmpty) {
             options.headers["Authorization"] = "Bearer $token";
+          } else {
+            options.headers.remove("Authorization");
           }
 
           handler.next(options);
+        },
+
+        onError: (DioException error, handler) {
+          // Keep the error available for debugging.
+          print("API ERROR: ${error.message}");
+          print("API URL: ${error.requestOptions.uri}");
+          print("STATUS CODE: ${error.response?.statusCode}");
+          print("RESPONSE: ${error.response?.data}");
+
+          handler.next(error);
         },
       ),
     );
