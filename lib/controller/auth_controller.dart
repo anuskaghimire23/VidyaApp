@@ -317,49 +317,69 @@ class AuthController extends GetxController {
   }
 
   // Fetch staff profile
-  Future<void> getStaffProfile() async {
-    try {
-      isStaffProfileLoading.value = true;
+ 
+Future<void> getStaffProfile() async {
+  try {
+    isStaffProfileLoading.value = true;
 
-      final response = await AuthService.fetchStaffProfile();
+    final response = await AuthService.fetchStaffProfile();
 
-      if (response.statusCode == 200 && response.data is Map) {
-        final responseData =
-            Map<String, dynamic>.from(response.data);
+    debugPrint('========== STAFF PROFILE API ==========');
+    debugPrint('STATUS: ${response.statusCode}');
+    debugPrint('RESPONSE: ${response.data}');
 
-        final profileData = responseData['data'] is Map
-            ? Map<String, dynamic>.from(responseData['data'])
-            : responseData;
+    if (response.statusCode == 200 && response.data is Map) {
+      final responseData =
+          Map<String, dynamic>.from(response.data);
 
-        staffProfile.value =
-            StaffProfileModel.fromJson(profileData);
+      // IMPORTANT:
+      // Pass the complete response to the model.
+      // Do not remove the outer data object.
+      final parsedProfile =
+          StaffProfileModel.fromJson(responseData);
 
-        debugPrint("STAFF PROFILE: $profileData");
+      if (parsedProfile.success && parsedProfile.profile != null) {
+        staffProfile.value = parsedProfile;
+
+        debugPrint('STAFF PROFILE ID: ${parsedProfile.profile?.id}');
+        debugPrint('STAFF DOB: ${parsedProfile.profile?.dobEn}');
       } else {
-        throw Exception("Invalid staff profile response.");
+        throw Exception(
+          'Staff profile data is missing in API response.',
+        );
       }
-    } on DioException catch (e) {
-      debugPrint(
-        "STAFF PROFILE ERROR: ${e.response?.data ?? e.message}",
+    } else {
+      throw Exception(
+        'Invalid staff profile response: ${response.statusCode}',
       );
-
-      Get.snackbar(
-        "Error",
-        "Unable to fetch staff profile",
-        snackPosition: SnackPosition.BOTTOM,
-      );
-    } catch (e) {
-      debugPrint("STAFF PROFILE ERROR: $e");
-
-      Get.snackbar(
-        "Error",
-        "Unable to fetch staff profile",
-        snackPosition: SnackPosition.BOTTOM,
-      );
-    } finally {
-      isStaffProfileLoading.value = false;
     }
+  } on DioException catch (e) {
+    debugPrint('========== STAFF PROFILE ERROR ==========');
+    debugPrint('URL: ${e.requestOptions.uri}');
+    debugPrint('STATUS: ${e.response?.statusCode}');
+    debugPrint('RESPONSE: ${e.response?.data}');
+    debugPrint('MESSAGE: ${e.message}');
+
+    Get.snackbar(
+      'Error',
+      'Unable to fetch staff profile',
+      snackPosition: SnackPosition.BOTTOM,
+    );
+  } catch (e, stackTrace) {
+    debugPrint('STAFF PROFILE ERROR: $e');
+    debugPrint('STACK TRACE: $stackTrace');
+
+    Get.snackbar(
+      'Error',
+      'Unable to fetch staff profile',
+      snackPosition: SnackPosition.BOTTOM,
+    );
+  } finally {
+    isStaffProfileLoading.value = false;
   }
+}
+
+     
 
   // Update staff profile
   Future<void> updateStaffProfile() async {
