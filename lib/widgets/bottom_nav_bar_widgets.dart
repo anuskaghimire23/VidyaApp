@@ -12,16 +12,70 @@ class BottomNavBar extends StatelessWidget {
     required this.currentIndex,
   });
 
+  static const Color primaryColor = Color(0xFF35419B);
+
+  Widget _navIcon({
+    required int index,
+    required Widget icon,
+  }) {
+    final bool isSelected = currentIndex == index;
+
+    return Container(
+      width: 42,
+      height: 42,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: isSelected ? Colors.white : Colors.transparent,
+        shape: BoxShape.circle,
+      ),
+      child: icon,
+    );
+  }
+
+  Widget _svgIcon(String asset, int index) {
+    final bool isSelected = currentIndex == index;
+
+    return _navIcon(
+      index: index,
+      icon: SvgPicture.asset(
+        asset,
+        width: 24,
+        height: 24,
+        colorFilter: ColorFilter.mode(
+          isSelected ? primaryColor : Colors.white70,
+          BlendMode.srcIn,
+        ),
+      ),
+    );
+  }
+
+  Widget _normalIcon(IconData icon, int index) {
+    final bool isSelected = currentIndex == index;
+
+    return _navIcon(
+      index: index,
+      icon: Icon(
+        icon,
+        size: 24,
+        color: isSelected ? primaryColor : Colors.white70,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: 100,
       child: BottomNavigationBar(
         currentIndex: currentIndex,
-        backgroundColor: const Color(0xFF35419B),
+        backgroundColor: primaryColor,
         selectedItemColor: Colors.white,
         unselectedItemColor: Colors.white70,
         type: BottomNavigationBarType.fixed,
+        showSelectedLabels: true,
+        showUnselectedLabels: true,
+        selectedFontSize: 12,
+        unselectedFontSize: 12,
         onTap: (index) {
           if (index == currentIndex) return;
 
@@ -42,36 +96,20 @@ class BottomNavBar extends StatelessWidget {
         },
         items: [
           BottomNavigationBarItem(
-            icon: SvgPicture.asset(
-              'assets/icons/dashboard.svg',
-              width: 24,
-              height: 24,
-              colorFilter: const ColorFilter.mode(
-                Colors.white,
-                BlendMode.srcIn,
-              ),
-            ),
-            label: "Dashboard",
+            icon: _svgIcon('assets/icons/dashboard.svg', 0),
+            label: 'Dashboard',
           ),
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.chat_bubble_outline),
-            label: "Message",
+          BottomNavigationBarItem(
+            icon: _normalIcon(Icons.chat_bubble_outline, 1),
+            label: 'Message',
           ),
-           BottomNavigationBarItem(
-                icon: SvgPicture.asset(
-              'assets/icons/leaverequest.svg',
-              width: 24,
-              height: 24,
-              colorFilter: const ColorFilter.mode(
-                Colors.white,
-                BlendMode.srcIn,
-              ),
-            ),
-            label: "Leave Request",
+          BottomNavigationBarItem(
+            icon: _svgIcon('assets/icons/leaverequest.svg', 2),
+            label: 'Leave Request',
           ),
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.calendar_today_outlined),
-            label: "Appointments",
+          BottomNavigationBarItem(
+            icon: _normalIcon(Icons.calendar_today_outlined, 3),
+            label: 'Appointments',
           ),
         ],
       ),

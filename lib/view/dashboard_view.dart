@@ -380,7 +380,7 @@ class DashboardView extends GetView<DashboardController> {
                       Expanded(
                         flex: 2,
                         child: Container(
-                          height: 145,
+                          height: 135,
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: Colors.white,
@@ -452,106 +452,7 @@ class DashboardView extends GetView<DashboardController> {
 
                   const Gap(12),
 
-                  // w4 Education Dropdown
-                  // Container(
-                  //   padding: const EdgeInsets.all(12),
-                  //   decoration: BoxDecoration(
-                  //     color: Colors.white,
-                  //     borderRadius: BorderRadius.circular(20),
-                  //   ),
-                  //   child: Column(
-                  //     children: [
-                  //       InkWell(
-                  //         onTap: () {
-                  //           controller.toggleEducation();
-                  //         },
-                  //         child: Row(
-                  //           children: [
-                  //             CircleAvatar(
-                  //               backgroundColor: const Color(0xFFFFF5E5),
-                  //               child: SvgPicture.asset(
-                  //                 'assets/icons/education.svg',
-                  //                 width: 20,
-                  //                 height: 20,
-                  //               ),
-                  //             ),
-
-                  //             const Gap(12),
-
-                  //             const Expanded(
-                  //               child: Text(
-                  //                 "Education",
-                  //                 style: TextStyle(
-                  //                   fontWeight: FontWeight.bold,
-                  //                   fontSize: 13,
-                  //                 ),
-                  //               ),
-                  //             ),
-
-                  //             Obx(() {
-                  //               return Icon(
-                  //                 controller.educationExpanded.value
-                  //                     ? Icons.keyboard_arrow_up
-                  //                     : Icons.keyboard_arrow_down,
-                  //               );
-                  //             }),
-                  //           ],
-                  //         ),
-                  //       ),
-
-                  //       Obx(() {
-                  //         if (!controller.educationExpanded.value) {
-                  //           return const SizedBox();
-                  //         }
-
-                  //         return Column(
-                  //           children: [
-                  //             const Gap(10),
-
-                  //             // Subjects
-                  //             CategoryItem(
-                  //               icon: 'assets/icons/subjects.svg',
-                  //               title: "Subjects",
-                  //               onTap: () {
-                  //                 Get.toNamed(AppRoutes.subjects);
-                  //               },
-                  //             ),
-
-                  //             // Assignments
-                  //             CategoryItem(
-                  //               icon: 'assets/icons/assignments.svg',
-                  //               title: "Assignments",
-                  //               onTap: () {
-                  //                 Get.toNamed(AppRoutes.assignments);
-                  //               },
-                  //             ),
-
-                  //             // Resources
-                  //             CategoryItem(
-                  //               icon: 'assets/icons/resources.svg',
-                  //               title: "Resources",
-                  //               onTap: () {
-                  //                 Get.toNamed(
-                  //                   AppRoutes.resources,
-                  //                   arguments: 441,
-                  //                 );
-                  //               },
-                  //             ),
-
-                  //             // My Attendance
-                  //             CategoryItem(
-                  //               icon: 'assets/icons/attendance.svg',
-                  //               title: "My Attendance",
-                  //               onTap: () {
-                  //                 Get.toNamed(AppRoutes.attendance);
-                  //               },
-                  //             ),
-                  //           ],
-                  //         );
-                  //       }),
-                  //     ],
-                  //   ),
-                  // ),
+                
                   Builder(
                     builder: (context) {
                       final k = MediaQuery.sizeOf(context).width / 586;
