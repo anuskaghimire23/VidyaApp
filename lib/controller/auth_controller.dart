@@ -12,10 +12,10 @@ import 'package:vidya_app/service/auth_service.dart';
 import 'package:vidya_app/routes/app_routes.dart';
 
 class AuthController extends GetxController {
-  final StorageController storage = StorageController();
+final StorageController storage = StorageController();
 
-  Rxn<ProfileModel> profile = Rxn<ProfileModel>();
-  Rxn<StaffProfileModel> staffProfile = Rxn<StaffProfileModel>();
+Rxn<ProfileModel> profile = Rxn<ProfileModel>();
+Rxn<StaffProfileModel> staffProfile = Rxn<StaffProfileModel>();
 
   var isProfileLoading = false.obs;
   var isStaffProfileLoading = false.obs;

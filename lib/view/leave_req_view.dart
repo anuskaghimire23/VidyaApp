@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:vidya_app/controller/leave_req-controller.dart';
+import 'package:vidya_app/routes/app_color.dart';
 
 import 'package:vidya_app/routes/app_routes.dart';
 import 'package:vidya_app/widgets/bottom_nav_bar_widgets.dart';
@@ -15,8 +16,10 @@ class LeaveRequestView extends GetView<LeaveRequestController> {
       backgroundColor: Color(0xFFF7F7F7),
 
       appBar: AppBar(
-        backgroundColor: const Color(0xFF35419B),
-        foregroundColor: Colors.white,
+         toolbarHeight: 70,
+          backgroundColor:AppColor.primaryColor,
+          foregroundColor: Colors.white,
+         
         title: const Text("Leave Request"),
         centerTitle: true,
 

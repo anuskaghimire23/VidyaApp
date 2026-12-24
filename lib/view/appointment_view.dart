@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vidya_app/controller/appointment_controller.dart';
+import 'package:vidya_app/routes/app_color.dart';
 import 'package:vidya_app/routes/app_routes.dart';
 import 'package:vidya_app/widgets/bottom_nav_bar_widgets.dart';
 
@@ -14,8 +15,10 @@ class AppointmentView extends GetView<AppointmentController> {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F7FA),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF35419B),
-        foregroundColor: Colors.white,
+        toolbarHeight: 70,
+          backgroundColor:AppColor.primaryColor,
+          foregroundColor: Colors.white,
+         
         title: const Text("Appointments"),
         centerTitle: true,
 

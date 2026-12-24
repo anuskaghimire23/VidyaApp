@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vidya_app/controller/finance_controller.dart';
+import 'package:vidya_app/routes/app_color.dart';
 import 'package:vidya_app/view/bank_detais_view.dart';
 import 'package:vidya_app/view/finance_transaction_view.dart';
 
@@ -17,9 +18,10 @@ class FinanceView extends GetView<FinanceController> {
       backgroundColor: const Color(0xFFF7F7F7),
       
        appBar: AppBar(
-        toolbarHeight: 100,
-        backgroundColor: Color(0xFF35419B),
-        foregroundColor: Colors.white,
+        toolbarHeight: 70,
+          backgroundColor:AppColor.primaryColor,
+          foregroundColor: Colors.white,
+         
          title: const Text('Finance'),
         centerTitle: true,
 

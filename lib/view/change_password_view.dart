@@ -42,7 +42,7 @@ class ChangePasswordView extends GetView<AuthController> {
 
                 // w2 Description
                 Text(
-                  "To keep your account secure. \nChoose a strong, unique password that you don’t use for other sites.",
+                  "To keep your account secure.Choose a strong, unique password that you don’t use for other sites.",
                   style: TextStyle(fontSize: 13, color: Colors.grey),
                 ),
 

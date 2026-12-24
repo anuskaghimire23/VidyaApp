@@ -22,7 +22,7 @@ class MessageView extends GetView<MessageController> {
       child: Scaffold(
         backgroundColor: backgroundColor,
         appBar: AppBar(
-          toolbarHeight: 85,
+          toolbarHeight: 44,
           backgroundColor: primaryColor,
           foregroundColor: Colors.white,
           centerTitle: true,
